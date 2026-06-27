@@ -1,0 +1,19 @@
+# FinControl — Seguridad del API
+# Bloquear acceso directo a config y SQL
+<Files "config.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+<Files "database.sql">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# No listar directorio
+Options -Indexes
+
+# Solo permitir métodos necesarios
+<LimitExcept GET POST OPTIONS>
+    Deny from all
+</LimitExcept>

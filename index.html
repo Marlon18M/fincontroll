@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinControl — Gestión de Préstamos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f1923;--ink2:#3a4a58;--ink3:#7a8c9a;--rule:#dde4ea;
+  --bg:#f0f4f8;--bg2:#e4ecf2;--white:#ffffff;
+  --gold:#c9a84c;--gold-l:#f5e9c4;
+  --red:#c94c4c;--red-bg:#fdf0f0;
+  --grn:#2e7d5e;--grn-bg:#e8f5ef;
+  --blu:#2563eb;--blu-bg:#eff4ff;
+  --pur:#7c3aed;--pur-bg:#f3f0ff;
+  --ora:#d97706;--ora-bg:#fffbeb;
+  --sw:240px;--r:8px;
+  --sh:0 2px 12px rgba(15,25,35,.08);
+  --sh2:0 8px 32px rgba(15,25,35,.14);
+}
+[data-theme=dark]{
+  --ink:#e8edf2;--ink2:#a0b0be;--ink3:#5a6e7e;--rule:#253545;
+  --bg:#0c1520;--bg2:#162030;--white:#172535;
+  --gold:#d4b45a;--gold-l:#3a2e12;
+  --red:#e06060;--red-bg:#2a1818;
+  --grn:#3da87a;--grn-bg:#122a20;
+  --blu:#4d87f5;--blu-bg:#12203a;
+  --pur:#9d6af5;--pur-bg:#1e1630;
+  --ora:#f59e0b;--ora-bg:#1c1600;
+  --sh:0 2px 12px rgba(0,0,0,.35);
+  --sh2:0 8px 32px rgba(0,0,0,.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+
+/* ── LOGIN ── */
+#ls{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:var(--ink);background-image:radial-gradient(circle at 20% 80%,rgba(201,168,76,.15) 0%,transparent 55%),radial-gradient(circle at 80% 20%,rgba(46,125,94,.1) 0%,transparent 50%)}
+.lcard{background:#fff;width:100%;max-width:420px;margin:20px;padding:48px 40px 36px;border-top:4px solid var(--gold);box-shadow:0 24px 80px rgba(0,0,0,.4)}
+.llogo{font-family:'DM Serif Display',serif;font-size:34px;color:#0f1923;margin-bottom:4px}
+.llogo em{color:#c9a84c;font-style:normal}
+.ltag{font-size:11px;color:#7a8c9a;letter-spacing:.06em;text-transform:uppercase;margin-bottom:36px}
+.lf{margin-bottom:16px}
+.lf label{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#3a4a58;margin-bottom:5px}
+.lf input{width:100%;padding:11px 14px;border:1.5px solid #dde4ea;border-radius:5px;font-size:14px;color:#0f1923;background:#f0f4f8;outline:none;transition:.15s}
+.lf input:focus{border-color:#c9a84c;background:#fff}
+.lbtn{width:100%;padding:13px;margin-top:6px;background:#0f1923;color:#fff;border:none;border-radius:5px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;transition:.2s}
+.lbtn:hover{background:#c9a84c;transform:translateY(-1px)}
+.lerr{color:#c94c4c;font-size:12px;margin-top:10px;display:none}
+
+/* ── SHELL ── */
+#app{display:none}
+.topbar{display:none;position:fixed;top:0;left:0;right:0;z-index:250;background:var(--ink);height:56px;align-items:center;padding:0 16px;gap:12px}
+.topbar-logo{font-family:'DM Serif Display',serif;font-size:18px;color:#fff;flex:1}
+.topbar-logo em{color:var(--gold);font-style:normal}
+.hbg{background:none;border:none;color:#fff;font-size:24px;padding:4px;line-height:1}
+.sb-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:299}
+.sb-ov.show{display:block}
+
+/* ── SIDEBAR ── */
+.sb{position:fixed;top:0;left:0;width:var(--sw);height:100vh;background:var(--ink);display:flex;flex-direction:column;z-index:300;overflow-y:auto;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.sb-brand{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.sb-logo{font-family:'DM Serif Display',serif;font-size:22px;color:#fff}
+.sb-logo em{color:var(--gold);font-style:normal}
+.sb-sub{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+.sb-usr{margin-top:10px;display:flex;align-items:center;gap:8px}
+.sb-av{width:28px;height:28px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink);flex-shrink:0}
+.sb-uname{font-size:11px;color:rgba(255,255,255,.45)}
+.sb-nav{padding:10px 0;flex:1;overflow-y:auto}
+.sb-gl{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.25);padding:12px 20px 4px}
+.sbi{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;font-weight:500;color:rgba(255,255,255,.5);cursor:pointer;transition:.15s;border:none;background:none;width:100%;text-align:left;position:relative}
+.sbi:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.05)}
+.sbi.active{color:#fff;background:rgba(201,168,76,.13)}
+.sbi.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);border-radius:0 3px 3px 0}
+.sbi .ico{width:15px;height:15px;flex-shrink:0;opacity:.6}
+.sbi.active .ico{opacity:1}
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center}
+.sb-ft{padding:12px 20px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.sb-out{background:none;border:none;color:rgba(255,255,255,.3);font-size:11px;cursor:pointer;transition:.15s;letter-spacing:.04em}
+.sb-out:hover{color:var(--red)}
+.tt-btn{background:rgba(255,255,255,.07);border:none;color:rgba(255,255,255,.5);width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:.15s}
+.tt-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sw);min-height:100vh;padding:30px 36px}
+.page{display:none;animation:fi .22s ease}
+.page.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── PAGE HEADER ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px;gap:12px;flex-wrap:wrap}
+.ph-l{}
+.ph-title{font-family:'DM Serif Display',serif;font-size:28px;color:var(--ink);line-height:1.2}
+.ph-title em{color:var(--gold);font-style:normal}
+.ph-sub{font-size:13px;color:var(--ink3);margin-top:2px}
+.ph-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;border:none;border-radius:6px;transition:.15s;white-space:nowrap}
+.btn svg{width:13px;height:13px}
+.bp{background:var(--ink);color:#fff}.bp:hover{background:var(--gold);transform:translateY(-1px);box-shadow:0 4px 14px rgba(201,168,76,.3)}
+.bg2{background:var(--gold);color:var(--ink)}.bg2:hover{background:#b8962e;transform:translateY(-1px)}
+.bo{background:transparent;color:var(--ink);border:1.5px solid var(--rule)}.bo:hover{border-color:var(--ink3)}
+.bd{background:var(--red-bg);color:var(--red);border:1.5px solid rgba(201,76,76,.2)}.bd:hover{background:var(--red);color:#fff}
+.bs{background:var(--grn-bg);color:var(--grn);border:1.5px solid rgba(46,125,94,.2)}.bs:hover{background:var(--grn);color:#fff}
+.bw{background:var(--ora-bg);color:var(--ora);border:1.5px solid rgba(217,119,6,.2)}.bw:hover{background:var(--ora);color:#fff}
+.b-sm{padding:5px 10px;font-size:10px}
+.b-ic{padding:6px}
+
+/* ── STATS ── */
+.stats-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:26px}
+.sc{background:var(--white);border-radius:var(--r);padding:18px 18px 16px;box-shadow:var(--sh);border-bottom:3px solid var(--rule);position:relative;overflow:hidden;transition:.15s}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.sc::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.07}
+.sc.cg{border-bottom-color:var(--gold)}.sc.cg::after{background:var(--gold)}
+.sc.cr{border-bottom-color:var(--red)}.sc.cr::after{background:var(--red)}
+.sc.cv{border-bottom-color:var(--grn)}.sc.cv::after{background:var(--grn)}
+.sc.cb{border-bottom-color:var(--blu)}.sc.cb::after{background:var(--blu)}
+.sc.cp{border-bottom-color:var(--pur)}.sc.cp::after{background:var(--pur)}
+.sc.co{border-bottom-color:var(--ora)}.sc.co::after{background:var(--ora)}
+.sc-ic{font-size:18px;margin-bottom:8px}
+.sc-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.sc-val{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:500;color:var(--ink);line-height:1.1}
+.sc-sub{font-size:11px;color:var(--ink3);margin-top:4px}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.card-h{padding:14px 18px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between}
+.card-t{font-weight:700;font-size:13px}
+.card-b{padding:16px 18px}
+
+/* ── TABLE ── */
+.tcrd{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.tres{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);padding:11px 14px;text-align:left;background:var(--bg);border-bottom:1.5px solid var(--rule);white-space:nowrap;position:sticky;top:0;z-index:1}
+td{padding:12px 14px;font-size:13px;border-bottom:1px solid var(--rule);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background .1s}
+tbody tr:hover td{background:var(--bg)}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.tda{white-space:nowrap;display:flex;gap:3px}
+
+/* Mobile cards */
+.mlist{display:none}
+.mc{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;margin-bottom:10px}
+.mc-h{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.mc-n{font-weight:700;font-size:14px}
+.mc-s{font-size:12px;color:var(--ink3);margin-top:1px}
+.mc-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mc-fl{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.mc-fv{font-size:13px;font-weight:500;margin-top:1px}
+.mc-act{display:flex;gap:6px;padding-top:10px;border-top:1px solid var(--rule);flex-wrap:wrap}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:20px}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.ba{background:var(--grn-bg);color:var(--grn)}.ba::before{background:var(--grn)}
+.bp2{background:var(--blu-bg);color:var(--blu)}.bp2::before{background:var(--blu)}
+.bov{background:var(--red-bg);color:var(--red)}.bov::before{background:var(--red)}
+.bpn{background:var(--ora-bg);color:var(--ora)}.bpn::before{background:var(--ora)}
+.bpu{background:var(--pur-bg);color:var(--pur)}.bpu::before{background:var(--pur)}
+
+/* ── PROGRESS ── */
+.pw{height:6px;background:var(--rule);border-radius:3px;overflow:hidden}
+.pb{height:6px;border-radius:3px;transition:width .5s}
+.plo{background:var(--red)}.pmi{background:var(--gold)}.phi{background:var(--grn)}
+
+/* ── FILTER BAR ── */
+.fb{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.sbx{position:relative;flex:1;min-width:200px}
+.sbx svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--ink3);pointer-events:none}
+.si{width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--rule);border-radius:6px;font-size:13px;color:var(--ink);background:var(--white);outline:none;transition:.15s}
+.si:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.12)}
+.fsel{padding:9px 12px;border:1.5px solid var(--rule);border-radius:6px;font-size:13px;color:var(--ink);background:var(--white);outline:none;cursor:pointer;transition:.15s}
+.fsel:focus{border-color:var(--gold)}
+
+/* ── MODALS ── */
+.ov{position:fixed;inset:0;background:rgba(10,18,26,.65);display:flex;align-items:center;justify-content:center;z-index:500;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.open{opacity:1;pointer-events:all}
+.modal{background:var(--white);width:100%;max-width:580px;max-height:92vh;overflow-y:auto;border-radius:12px;box-shadow:var(--sh2);transform:scale(.95) translateY(14px);transition:transform .25s cubic-bezier(.16,1,.3,1);border-top:4px solid var(--gold)}
+.ov.open .modal{transform:scale(1) translateY(0)}
+.mlg{max-width:740px}
+.mh{padding:20px 22px 0;display:flex;align-items:flex-start;justify-content:space-between}
+.mt{font-family:'DM Serif Display',serif;font-size:22px}
+.mcl{background:none;border:none;font-size:26px;color:var(--ink3);line-height:1;padding:0 4px;margin-top:-4px;transition:.15s}
+.mcl:hover{color:var(--red);transform:rotate(90deg)}
+.mb{padding:16px 22px 22px}
+.mft{padding:0 22px 20px;display:flex;gap:8px;justify-content:flex-end}
+
+/* FORM */
+.fg{margin-bottom:13px}
+.fg label{display:block;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 11px;border:1.5px solid var(--rule);border-radius:6px;font-size:13px;color:var(--ink);background:var(--bg);outline:none;transition:.15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);background:var(--white);box-shadow:0 0 0 3px rgba(201,168,76,.1)}
+.fg textarea{resize:vertical;min-height:65px}
+.fgr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg-hint{font-size:11px;color:var(--ink3);margin-top:3px}
+.fg-calc{font-size:12px;color:var(--grn);font-weight:600;margin-top:3px;font-family:'JetBrains Mono',monospace}
+.fdiv{border:none;border-top:1px solid var(--rule);margin:14px 0}
+.fst{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px}
+
+/* Info box inside modal */
+.infobox{background:var(--bg);border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:12px;display:none;border-left:3px solid var(--gold)}
+
+/* ── ALERT CARDS (Pendientes) ── */
+.alert-section{margin-bottom:24px}
+.alert-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.alert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.alert-card{border-radius:var(--r);padding:14px 16px;border-left:4px solid;box-shadow:var(--sh);background:var(--white);transition:.15s}
+.alert-card:hover{transform:translateY(-1px);box-shadow:var(--sh2)}
+.ac-red{border-left-color:var(--red)}
+.ac-ora{border-left-color:var(--ora)}
+.ac-grn{border-left-color:var(--grn)}
+.ac-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ac-name{font-weight:700;font-size:14px}
+.ac-cuota{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:500}
+.ac-info{font-size:12px;color:var(--ink3);line-height:1.7}
+.ac-footer{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);flex-wrap:wrap}
+
+/* ── SCHEDULE TABLE ── */
+.sched-wrap{border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
+.sched-wrap table{min-width:400px}
+.cuota-pagada td{color:var(--grn);background:var(--grn-bg)!important}
+.cuota-vencida td{color:var(--red);background:var(--red-bg)!important}
+.cuota-proxima td{color:var(--ora);background:var(--ora-bg)!important}
+
+/* ── GRUPOS ── */
+.grupos-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.gcrd{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;transition:.15s}
+.gcrd:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.gcrd-top{padding:16px 18px;position:relative;overflow:hidden}
+.gcrd-top::after{content:'';position:absolute;bottom:-30px;right:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08)}
+.gcrd-name{font-family:'DM Serif Display',serif;font-size:18px;color:#fff}
+.gcrd-zone{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.gcrd-acts{position:absolute;top:12px;right:12px;display:flex;gap:4px}
+.gcrd-body{padding:14px 18px}
+.gcrd-rep{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.gcrd-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.gcrd-rn{font-size:13px;font-weight:600}
+.gcrd-rt{font-size:11px;color:var(--ink3)}
+.gcrd-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:1px solid var(--rule);padding-top:12px}
+.gst{text-align:center}
+.gst:not(:last-child){border-right:1px solid var(--rule)}
+.gst-l{font-size:9px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+.gst-v{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:500;margin-top:2px}
+
+/* ── INVOICE ── */
+.inv{background:#fff;padding:48px;color:#0f1923;font-family:'Inter',sans-serif}
+.inv-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid #0f1923}
+.inv-brand{font-family:'DM Serif Display',serif;font-size:28px;color:#0f1923}
+.inv-brand em{color:#c9a84c;font-style:normal}
+.inv-brand-s{font-size:11px;color:#7a8c9a;margin-top:2px}
+.inv-num{text-align:right}
+.inv-num strong{font-family:'JetBrains Mono',monospace;font-size:22px;display:block;color:#0f1923}
+.inv-num span{font-size:11px;color:#7a8c9a}
+.inv-pts{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px}
+.inv-pl{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7a8c9a;margin-bottom:5px}
+.inv-pn{font-size:15px;font-weight:700;color:#0f1923}
+.inv-pd{font-size:12px;color:#3a4a58;line-height:1.8;margin-top:2px}
+.inv-t{width:100%;border-collapse:collapse;margin-bottom:24px}
+.inv-t th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:8px 0;border-bottom:1.5px solid #0f1923;text-align:left;color:#3a4a58}
+.inv-t td{padding:10px 0;border-bottom:1px solid #dde4ea;font-size:13px;color:#0f1923}
+.inv-t tr.inv-tot td{font-weight:700;font-size:14px;border-top:2px solid #0f1923;border-bottom:none;padding-top:12px}
+.inv-ft{display:flex;justify-content:space-between;align-items:flex-end;padding-top:18px;border-top:1px solid #dde4ea;margin-top:4px}
+.inv-note{font-size:11px;color:#7a8c9a;max-width:380px;line-height:1.6}
+.inv-stamp{border:3px solid;padding:5px 16px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transform:rotate(-8deg);display:inline-block}
+.inv-stamp.paid{border-color:#2e7d5e;color:#2e7d5e}
+.inv-stamp.pend{border-color:#c9a84c;color:#c9a84c}
+/* Custom invoice header */
+.inv-custom-logo{max-height:60px;max-width:200px;object-fit:contain;margin-bottom:4px}
+
+/* ── CONFIRM ── */
+#cov{position:fixed;inset:0;background:rgba(10,18,26,.7);z-index:800;display:none;align-items:center;justify-content:center;padding:20px}
+#cov.open{display:flex}
+.cbox{background:var(--white);border-radius:12px;box-shadow:var(--sh2);padding:26px;max-width:380px;width:100%;border-top:4px solid var(--red)}
+.ctit{font-weight:700;font-size:16px;margin-bottom:6px}
+.cmsg{font-size:13px;color:var(--ink3);margin-bottom:18px}
+.cact{display:flex;gap:8px;justify-content:flex-end}
+
+/* ── TOAST ── */
+#twrap{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{background:var(--ink);color:#fff;padding:11px 16px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.25);border-left:3px solid var(--gold);transform:translateX(130%);opacity:0;transition:.3s cubic-bezier(.16,1,.3,1);max-width:300px}
+.toast.show{transform:none;opacity:1}
+.toast.err{border-left-color:var(--red)}
+.toast.ok{border-left-color:var(--grn)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--rule);margin-bottom:20px}
+.tab{padding:9px 18px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.15s}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:50px 20px}
+.empty-ic{font-size:40px;margin-bottom:10px}
+.empty-t{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:6px}
+.empty-s{font-size:13px;color:var(--ink3);margin-bottom:18px}
+
+/* ── DASH GRID ── */
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  .sb{transform:translateX(-100%)}.sb.open{transform:none}
+  .topbar{display:flex}
+  .main{margin-left:0;padding:18px 16px;padding-top:68px}
+  .dg{grid-template-columns:1fr}
+  .stats-g{grid-template-columns:repeat(2,1fr)}
+  .fgr{grid-template-columns:1fr}
+  .grupos-g{grid-template-columns:1fr}
+  .alert-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .tres{display:none}.mlist{display:block}
+  .ph{flex-direction:column;align-items:flex-start}
+  .inv{padding:24px}.inv-pts{grid-template-columns:1fr}.inv-ft{flex-direction:column;gap:14px}
+  .modal{border-radius:0}.ov{padding:0;align-items:flex-end}
+  .stats-g{grid-template-columns:1fr 1fr}
+}
+@media(max-width:400px){.stats-g{grid-template-columns:1fr}}
+
+@media print{
+  #ls,.sb,.topbar,.btn,.fb,.ph-r,#cov,.mcl,.mft,button{display:none!important}
+  .main{margin:0;padding:0}.ov{position:static;opacity:1;pointer-events:all;background:none;display:block;padding:0}
+  .modal{max-height:none;box-shadow:none;transform:none;border:none}.mh{display:none}
+  body,.inv{color:#000!important}
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--rule);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--ink3)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="ls">
+  <div class="lcard">
+    <div class="llogo">Fin<em>Control</em></div>
+    <div class="ltag">Sistema Privado de Gestión de Préstamos</div>
+    <div class="lf"><label>Usuario</label><input type="text" id="lu" placeholder="admin" autocomplete="username"></div>
+    <div class="lf"><label>Contraseña</label><input type="password" id="lp" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="lbtn" onclick="doLogin()">Iniciar sesión</button>
+    <div class="lerr" id="lerr">⚠ Usuario o contraseña incorrectos.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="hbg" onclick="toggleSB()">☰</button>
+    <div class="topbar-logo">Fin<em>Control</em></div>
+    <button class="tt-btn" onclick="toggleTheme()">🌙</button>
+  </div>
+  <div class="sb-ov" id="sbov" onclick="closeSB()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sb" id="sb">
+    <div class="sb-brand">
+      <div class="sb-logo">Fin<em>Control</em></div>
+      <div class="sb-sub">Gestión de préstamos</div>
+      <div class="sb-usr"><div class="sb-av" id="sbav">A</div><div class="sb-uname" id="sbusr">admin</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-gl">Principal</div>
+      <button class="sbi active" onclick="nav('dashboard')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Dashboard</button>
+      <div class="sb-gl">Alertas</div>
+      <button class="sbi" onclick="nav('alertas')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Pendientes y Alertas<span class="sb-badge" id="badge-alerta" style="display:none">0</span></button>
+      <div class="sb-gl">Finanzas</div>
+      <button class="sbi" onclick="nav('prestamos')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>Préstamos</button>
+      <button class="sbi" onclick="nav('pagos')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Pagos</button>
+      <button class="sbi" onclick="nav('facturas')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>Facturas</button>
+      <div class="sb-gl">Organización</div>
+      <button class="sbi" onclick="nav('grupos')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Grupos</button>
+      <button class="sbi" onclick="nav('clientes')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Clientes</button>
+      <div class="sb-gl">Sistema</div>
+      <button class="sbi" onclick="nav('config')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración</button>
+      <button class="sbi" onclick="exportData()"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar datos</button>
+      <button class="sbi" onclick="importData()"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Importar datos</button>
+    </nav>
+    <div class="sb-ft">
+      <div>
+        <button class="sb-out" onclick="doLogout()">⎋ Cerrar sesión</button>
+        <div id="save-indicator" style="font-size:10px;margin-top:4px;height:14px;transition:.3s"></div>
+      </div>
+      <button class="tt-btn" onclick="toggleTheme()">🌙</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="ph"><div class="ph-l"><div class="ph-title">Dashboard</div><div class="ph-sub" id="dash-date"></div></div><div class="ph-r"><button class="btn bp" onclick="openM('modal-prestamo')">+ Nuevo préstamo</button></div></div>
+      <div class="stats-g" id="dash-stats"></div>
+      <div class="dg">
+        <div><div style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px">Últimos préstamos</div><div class="card"><div class="tres"><table><thead><tr><th>Cliente</th><th>Capital</th><th>Saldo</th><th>Estado</th></tr></thead><tbody id="db-pt"></tbody></table></div></div></div>
+        <div><div style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px">Últimos pagos</div><div class="card"><div class="tres"><table><thead><tr><th>Cliente</th><th>Monto</th><th>Fecha</th><th>Método</th></tr></thead><tbody id="db-pg"></tbody></table></div></div></div>
+      </div>
+    </div>
+
+    <!-- ALERTAS -->
+    <div class="page" id="page-alertas">
+      <div class="ph"><div class="ph-l"><div class="ph-title">Pendientes <em>&amp;</em> Alertas</div><div class="ph-sub" id="alertas-sub"></div></div></div>
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('tab-venc','alertas')">🔴 Vencidos</button>
+        <button class="tab" onclick="switchTab('tab-prox','alertas')">🟡 Próximos a vencer</button>
+        <button class="tab" onclick="switchTab('tab-pend','alertas')">🔵 Pendientes activos</button>
+      </div>
+      <div id="tab-venc" class="tab-panel"><div id="alerta-venc-grid" class="alert-grid"></div></div>
+      <div id="tab-prox" class="tab-panel" style="display:none"><div id="alerta-prox-grid" class="alert-grid"></div></div>
+      <div id="tab-pend" class="tab-panel" style="display:none"><div id="alerta-pend-grid" class="alert-grid"></div></div>
+    </div>
+
+    <!-- PRÉSTAMOS -->
+    <div class="page" id="page-prestamos">
+      <div class="ph"><div class="ph-l"><div class="ph-title">Préstamos</div><div class="ph-sub" id="pr-count"></div></div><div class="ph-r"><button class="btn bp" onclick="openM('modal-prestamo')">+ Nuevo préstamo</button></div></div>
+      <div class="fb">
+        <div class="sbx"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="si" id="sq1" placeholder="Buscar cliente…" oninput="renderPrestamos()"></div>
+        <select class="fsel" id="fe1" onchange="renderPrestamos()"><option value="">Todos los estados</option><option value="activo">Activos</option><option value="pagado">Pagados</option><option value="vencido">Vencidos</option></select>
+        <select class="fsel" id="fg1" onchange="renderPrestamos()"><option value="">Todos los grupos</option></select>
+      </div>
+      <div class="tcrd"><div class="tres"><table><thead><tr><th>#</th><th>Cliente</th><th>Grupo</th><th>Capital</th><th>Interés</th><th>Total</th><th>Pagado</th><th>Saldo</th><th>Progreso</th><th>Frecuencia</th><th>Cuota</th><th>Inicio</th><th>Vence</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="pr-tbody"></tbody></table></div><div class="mlist" id="pr-mlist"></div></div>
+    </div>
+
+    <!-- PAGOS -->
+    <div class="page" id="page-pagos">
+      <div class="ph"><div class="ph-l"><div class="ph-title">Pagos</div><div class="ph-sub" id="pg-count"></div></div><div class="ph-r"><button class="btn bp" onclick="openM('modal-pago')">+ Registrar pago</button></div></div>
+      <div class="fb">
+        <div class="sbx"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="si" id="sq2" placeholder="Buscar…" oninput="renderPagos()"></div>
+        <select class="fsel" id="fe2" onchange="renderPagos()"><option value="">Todos los métodos</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option><option value="otro">Otro</option></select>
+      </div>
+      <div class="tcrd"><div class="tres"><table><thead><tr><th>#</th><th>Cliente</th><th>Préstamo</th><th>Monto</th><th>Fecha</th><th>Método</th><th>Referencia</th><th>Nota</th><th>Acciones</th></tr></thead><tbody id="pg-tbody"></tbody></table></div><div class="mlist" id="pg-mlist"></div></div>
+    </div>
+
+    <!-- FACTURAS -->
+    <div class="page" id="page-facturas">
+      <div class="ph"><div class="ph-l"><div class="ph-title">Facturas</div><div class="ph-sub" id="fac-count"></div></div><div class="ph-r"><button class="btn bp" onclick="openM('modal-factura')">+ Nueva factura</button></div></div>
+      <div class="fb">
+        <div class="sbx"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="si" id="sq3" placeholder="Buscar…" oninput="renderFacturas()"></div>
+        <select class="fsel" id="fe3" onchange="renderFacturas()"><option value="">Todos</option><option value="pendiente">Pendiente</option><option value="pagada">Pagada</option></select>
+      </div>
+      <div class="tcrd"><div class="tres"><table><thead><tr><th>N° Factura</th><th>Cliente</th><th>Concepto</th><th>Monto</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="fac-tbody"></tbody></table></div><div class="mlist" id="fac-mlist"></div></div>
+    </div>
+
+    <!-- GRUPOS -->
+    <div class="page" id="page-grupos">
+      <div class="ph"><div class="ph-l"><div class="ph-title">Grupos</div><div class="ph-sub" id="gp-count"></div></div><div class="ph-r"><button class="btn bp" onclick="openM('modal-grupo')">+ Nuevo grupo</button></div></div>
+      <div id="gp-grid" class="grupos-g"></div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="page" id="page-clientes">
+      <div class="ph"><div class="ph-l"><div class="ph-title">Clientes</div><div class="ph-sub" id="cl-count"></div></div><div class="ph-r"><button class="btn bp" onclick="openM('modal-cliente')">+ Nuevo cliente</button></div></div>
+      <div class="fb">
+        <div class="sbx"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="si" id="sq4" placeholder="Buscar…" oninput="renderClientes()"></div>
+        <select class="fsel" id="fg2" onchange="renderClientes()"><option value="">Todos los grupos</option></select>
+      </div>
+      <div class="tcrd"><div class="tres"><table><thead><tr><th>Nombre</th><th>Cédula</th><th>Teléfono</th><th>Grupo</th><th>Rol</th><th>Préstamos</th><th>Saldo</th><th>Acciones</th></tr></thead><tbody id="cl-tbody"></tbody></table></div><div class="mlist" id="cl-mlist"></div></div>
+    </div>
+
+    <!-- CONFIGURACIÓN -->
+    <div class="page" id="page-config">
+      <div class="ph"><div class="ph-l"><div class="ph-title">Configuración</div><div class="ph-sub">Personaliza el sistema, facturas y usuarios</div></div><div class="ph-r"><button class="btn bp" onclick="saveConfig()">💾 Guardar cambios</button></div></div>
+
+      <!-- TABS CONFIGURACIÓN -->
+      <div class="tabs" style="margin-bottom:20px">
+        <button class="tab active" onclick="switchTab('cfg-tab-negocio','config')">🏢 Negocio</button>
+        <button class="tab" onclick="switchTab('cfg-tab-factura','config')">🧾 Facturas</button>
+        <button class="tab" onclick="switchTab('cfg-tab-seguridad','config')">🔐 Seguridad</button>
+        <button class="tab" onclick="switchTab('cfg-tab-usuarios','config')">👤 Usuarios</button>
+        <button class="tab" onclick="switchTab('cfg-tab-prefs','config')">⚙️ Preferencias</button>
+      </div>
+
+      <!-- TAB: NEGOCIO -->
+      <div id="cfg-tab-negocio" class="tab-panel" style="max-width:600px">
+        <div class="card">
+          <div class="card-h"><div class="card-t">🏢 Datos del negocio</div></div>
+          <div class="card-b">
+            <div class="fgr">
+              <div class="fg"><label>Nombre del negocio</label><input type="text" id="cfg-nombre" placeholder="Mi empresa de préstamos"></div>
+              <div class="fg"><label>Propietario / Prestamista</label><input type="text" id="cfg-dueno" placeholder="Tu nombre completo"></div>
+            </div>
+            <div class="fgr">
+              <div class="fg"><label>Teléfono</label><input type="text" id="cfg-tel" placeholder="+1 000 000 0000"></div>
+              <div class="fg"><label>Email</label><input type="email" id="cfg-email" placeholder="contacto@ejemplo.com"></div>
+            </div>
+            <div class="fg"><label>Dirección</label><textarea id="cfg-dir" placeholder="Dirección del negocio…" style="min-height:55px"></textarea></div>
+            <div class="fg"><label>RNC / Cédula fiscal</label><input type="text" id="cfg-rnc" placeholder="000-00000-0"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: FACTURAS -->
+      <div id="cfg-tab-factura" class="tab-panel" style="display:none;max-width:600px">
+        <div class="card">
+          <div class="card-h"><div class="card-t">🧾 Personalización de facturas</div></div>
+          <div class="card-b">
+            <div class="fg"><label>Nombre en la factura (encabezado)</label><input type="text" id="cfg-invname" placeholder="FinControl — Préstamos"></div>
+            <div class="fg"><label>Logo URL (imagen web o data:image)</label><input type="text" id="cfg-logo" placeholder="https://… o dejar vacío"></div>
+            <div class="fg"><label>Color principal de factura</label><input type="color" id="cfg-color" value="#c9a84c" style="height:38px;cursor:pointer"></div>
+            <div class="fg"><label>Nota pie de factura</label><textarea id="cfg-invnote" placeholder="Ej: Gracias por su confianza." style="min-height:65px"></textarea></div>
+            <div class="fg"><label>Términos / Condiciones</label><textarea id="cfg-terms" placeholder="Ej: El incumplimiento genera interés moratorio…" style="min-height:65px"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SEGURIDAD (admin) -->
+      <div id="cfg-tab-seguridad" class="tab-panel" style="display:none;max-width:600px">
+        <div class="card">
+          <div class="card-h"><div class="card-t">🔐 Credenciales del administrador</div></div>
+          <div class="card-b">
+            <div style="background:var(--ora-bg);border-left:3px solid var(--ora);padding:10px 14px;border-radius:6px;font-size:12px;color:var(--ora);margin-bottom:14px">
+              ⚠️ Eres el <strong>Administrador</strong>. Tienes acceso total al sistema.
+            </div>
+            <div class="fgr">
+              <div class="fg"><label>Cambiar usuario admin</label><input type="text" id="cfg-user" placeholder="Nuevo usuario admin"></div>
+              <div class="fg"></div>
+            </div>
+            <div class="fgr">
+              <div class="fg"><label>Nueva contraseña</label><input type="password" id="cfg-pass" placeholder="Nueva contraseña"></div>
+              <div class="fg"><label>Confirmar contraseña</label><input type="password" id="cfg-pass2" placeholder="Repetir contraseña"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: USUARIOS DEPENDIENTES -->
+      <div id="cfg-tab-usuarios" class="tab-panel" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:960px;align-items:start">
+          <!-- Crear / Editar usuario -->
+          <div class="card">
+            <div class="card-h"><div class="card-t" id="su-form-title">➕ Crear usuario dependiente</div></div>
+            <div class="card-b">
+              <div style="font-size:12px;color:var(--ink3);margin-bottom:14px;line-height:1.6">
+                Los usuarios dependientes solo pueden ver y gestionar los préstamos y clientes del <strong>grupo asignado</strong>. No pueden acceder a configuración ni a otros grupos.
+              </div>
+              <input type="hidden" id="su-id">
+              <div class="fg"><label>Nombre completo *</label><input type="text" id="su-nombre" placeholder="Nombre del usuario"></div>
+              <div class="fgr">
+                <div class="fg"><label>Usuario (login) *</label><input type="text" id="su-user" placeholder="ej: juan01" autocomplete="off"></div>
+                <div class="fg"><label>Contraseña *</label><input type="password" id="su-pass" placeholder="Contraseña segura" autocomplete="new-password"></div>
+              </div>
+              <div class="fg"><label>Grupo asignado *</label>
+                <select id="su-grupo">
+                  <option value="">— Seleccionar grupo —</option>
+                </select>
+                <div class="fg-hint">Este usuario solo verá datos de este grupo</div>
+              </div>
+              <div class="fg"><label>Permisos</label>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px" id="su-permisos-wrap">
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer"><input type="checkbox" id="su-perm-ver" checked style="width:16px;height:16px;accent-color:var(--gold)"> Ver préstamos y clientes del grupo</label>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer"><input type="checkbox" id="su-perm-pagar" checked style="width:16px;height:16px;accent-color:var(--gold)"> Registrar pagos</label>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer"><input type="checkbox" id="su-perm-facturas" style="width:16px;height:16px;accent-color:var(--gold)"> Ver y generar facturas</label>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer"><input type="checkbox" id="su-perm-clientes" style="width:16px;height:16px;accent-color:var(--gold)"> Agregar / editar clientes del grupo</label>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer"><input type="checkbox" id="su-perm-prestamos" style="width:16px;height:16px;accent-color:var(--gold)"> Crear nuevos préstamos</label>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:4px">
+                <button class="btn bp" onclick="saveSubUser()" style="flex:1">Guardar usuario</button>
+                <button class="btn bo" onclick="cancelSubUser()" id="su-cancel-btn" style="display:none">Cancelar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de usuarios dependientes -->
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px">Usuarios creados</div>
+            <div id="su-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: PREFERENCIAS -->
+      <div id="cfg-tab-prefs" class="tab-panel" style="display:none;max-width:600px">
+        <div class="card">
+          <div class="card-h"><div class="card-t">⚙️ Alertas y preferencias</div></div>
+          <div class="card-b">
+            <div class="fgr">
+              <div class="fg"><label>Días anticipación para alertas</label><input type="number" id="cfg-dias" value="7" min="1" max="30"></div>
+              <div class="fg"><label>Moneda / símbolo</label><input type="text" id="cfg-moneda" value="$" placeholder="$, RD$, €…"></div>
+            </div>
+            <div class="fg"><label>Formato de fecha</label>
+              <select id="cfg-fecha-fmt">
+                <option value="es-DO">DD/MM/AAAA (es-DO)</option>
+                <option value="es">DD/MM/AAAA (es)</option>
+                <option value="en-US">MM/DD/AAAA (en-US)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-config -->
+
+  </main>
+</div>
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- Modal Préstamo -->
+<div class="ov" id="modal-prestamo" onclick="ovClick(event,'modal-prestamo')">
+<div class="modal">
+  <div class="mh"><div class="mt" id="mpt">Nuevo Préstamo</div><button class="mcl" onclick="closeM('modal-prestamo')">×</button></div>
+  <div class="mb">
+    <input type="hidden" id="mp-id">
+    <div class="fst">Cliente y grupo</div>
+    <div class="fgr">
+      <div class="fg"><label>Cliente *</label><select id="mp-cl" onchange="calcTotal()"><option value="">Seleccionar…</option></select></div>
+      <div class="fg"><label>Grupo</label><select id="mp-gp"><option value="">Sin grupo</option></select></div>
+    </div>
+    <div class="fdiv"></div>
+    <div class="fst">Condiciones del préstamo</div>
+    <div class="fgr">
+      <div class="fg"><label>Capital ($) *</label><input type="number" id="mp-cap" placeholder="0.00" min="0" step="0.01" oninput="calcTotal()"></div>
+      <div class="fg"><label>Tasa de interés (%)</label><input type="number" id="mp-int" placeholder="10" min="0" step="0.01" oninput="calcTotal()"><div class="fg-calc" id="mp-calc"></div></div>
+    </div>
+    <div class="fgr">
+      <div class="fg"><label>Tipo de préstamo</label>
+        <select id="mp-tipo" onchange="tipoChange()">
+          <option value="sane">💰 Sane (capital + interés al vencer)</option>
+          <option value="cuotas">📅 Cuotas fijas</option>
+        </select>
+      </div>
+      <div class="fg"><label>Frecuencia de pago</label>
+        <select id="mp-frec" onchange="frecChange()">
+          <option value="unico">Pago único al vencer</option>
+          <option value="semanal">Semanal</option>
+          <option value="quincenal">Quincenal</option>
+          <option value="mensual">Mensual</option>
+        </select>
+      </div>
+    </div>
+    <!-- Número de períodos (semanas / quincenas / meses) -->
+    <div class="fgr" id="mp-periodos-row" style="display:none">
+      <div class="fg">
+        <label id="mp-periodos-lbl">Número de semanas</label>
+        <input type="number" id="mp-periodos" placeholder="ej: 8" min="1" oninput="calcTotal()">
+        <div class="fg-hint" id="mp-periodos-hint"></div>
+      </div>
+      <div class="fg"><label>Cuota estimada</label>
+        <input type="text" id="mp-cuota-est" readonly placeholder="Se calcula solo"
+          style="background:var(--bg2);color:var(--grn);font-weight:700;font-family:'JetBrains Mono',monospace">
+      </div>
+    </div>
+    <!-- Número de cuotas (sane con cuotas) -->
+    <div class="fgr" id="mp-ncuotas-row" style="display:none">
+      <div class="fg"><label>Número de cuotas</label><input type="number" id="mp-ncuotas" placeholder="12" min="1" oninput="calcTotal()"></div>
+      <div class="fg"><label>Cuota estimada</label><input type="text" id="mp-cuota-est2" readonly placeholder="Se calcula solo" style="background:var(--bg2);color:var(--grn);font-weight:700;font-family:'JetBrains Mono',monospace"></div>
+    </div>
+    <div class="fdiv"></div>
+    <div class="fst">Fechas</div>
+    <div class="fgr">
+      <div class="fg"><label>Fecha de inicio *</label><input type="date" id="mp-ini" onchange="calcTotal()"></div>
+      <div class="fg"><label>Fecha de vencimiento</label><input type="date" id="mp-ven" placeholder="Se calcula automático"></div>
+    </div>
+    <div class="fgr">
+      <div class="fg"><label>Estado</label>
+        <select id="mp-est"><option value="activo">Activo</option><option value="pagado">Pagado</option><option value="vencido">Vencido</option></select>
+      </div>
+    </div>
+    <div class="fdiv"></div>
+    <div class="fg"><label>Notas del préstamo</label><textarea id="mp-notas" placeholder="Condiciones, observaciones…"></textarea></div>
+  </div>
+  <div class="mft"><button class="btn bo" onclick="closeM('modal-prestamo')">Cancelar</button><button class="btn bp" onclick="savePrestamo()">Guardar préstamo</button></div>
+</div>
+</div>
+
+<!-- Modal Pago -->
+<div class="ov" id="modal-pago" onclick="ovClick(event,'modal-pago')">
+<div class="modal">
+  <div class="mh"><div class="mt">Registrar Pago</div><button class="mcl" onclick="closeM('modal-pago')">×</button></div>
+  <div class="mb">
+    <input type="hidden" id="mpg-id">
+    <div class="fg"><label>Préstamo *</label><select id="mpg-pr" onchange="fillPagoInfo()" required><option value="">Seleccionar…</option></select></div>
+    <div class="infobox" id="pago-ibox"><span id="pago-itxt"></span></div>
+    <!-- Quick cuota selector -->
+    <div id="pago-quick" style="display:none;margin-bottom:12px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px">¿Cuánto quieres pagar?</div>
+      <div id="pago-quick-btns" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+      <div style="font-size:11px;color:var(--ink3);margin-bottom:6px">— o ingresa un monto manual —</div>
+    </div>
+    <div class="fgr">
+      <div class="fg"><label>Monto ($) *</label><input type="number" id="mpg-mn" placeholder="0.00" min="0.01" step="0.01"></div>
+      <div class="fg"><label>Fecha *</label><input type="date" id="mpg-fe"></div>
+    </div>
+    <div class="fgr">
+      <div class="fg"><label>Método</label>
+        <select id="mpg-mt">
+          <option value="efectivo">💵 Efectivo</option>
+          <option value="transferencia">🏦 Transferencia</option>
+          <option value="cheque">📝 Cheque</option>
+          <option value="otro">💳 Otro</option>
+        </select>
+      </div>
+      <div class="fg"><label>Referencia</label><input type="text" id="mpg-rf" placeholder="N° de transacción"></div>
+    </div>
+    <div class="fg"><label>Nota</label><textarea id="mpg-nt" placeholder="Observaciones…"></textarea></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+      <input type="checkbox" id="mpg-autofac" checked style="width:16px;height:16px;accent-color:var(--gold)">
+      <label for="mpg-autofac" style="font-size:12px;color:var(--ink3);cursor:pointer">Generar factura automáticamente al guardar</label>
+    </div>
+  </div>
+  <div class="mft"><button class="btn bo" onclick="closeM('modal-pago')">Cancelar</button><button class="btn bp" onclick="savePago()">Registrar pago</button></div>
+</div>
+</div>
+
+<!-- Modal Grupo -->
+<div class="ov" id="modal-grupo" onclick="ovClick(event,'modal-grupo')">
+<div class="modal">
+  <div class="mh"><div class="mt" id="mg-t">Nuevo Grupo</div><button class="mcl" onclick="closeM('modal-grupo')">×</button></div>
+  <div class="mb">
+    <input type="hidden" id="mg-id">
+    <div class="fg"><label>Nombre del grupo *</label><input type="text" id="mg-nm" placeholder="Ej: Grupo Norte"></div>
+    <div class="fgr">
+      <div class="fg"><label>Zona / Sector</label><input type="text" id="mg-zn" placeholder="Ej: Zona Norte"></div>
+      <div class="fg"><label>Color identificador</label>
+        <select id="mg-cl">
+          <option value="gold">🟡 Dorado</option><option value="blue">🔵 Azul</option>
+          <option value="green">🟢 Verde</option><option value="red">🔴 Rojo</option><option value="purple">🟣 Morado</option>
+        </select>
+      </div>
+    </div>
+    <div class="fdiv"></div>
+    <div class="fst">Representante del grupo</div>
+    <div class="fgr">
+      <div class="fg"><label>Nombre</label><input type="text" id="mg-rp" placeholder="Nombre completo"></div>
+      <div class="fg"><label>Teléfono</label><input type="text" id="mg-tl" placeholder="+1 000 000 0000"></div>
+    </div>
+    <div class="fg"><label>Descripción</label><textarea id="mg-ds" placeholder="Descripción del grupo…"></textarea></div>
+  </div>
+  <div class="mft"><button class="btn bo" onclick="closeM('modal-grupo')">Cancelar</button><button class="btn bp" onclick="saveGrupo()">Guardar grupo</button></div>
+</div>
+</div>
+
+<!-- Modal Cliente -->
+<div class="ov" id="modal-cliente" onclick="ovClick(event,'modal-cliente')">
+<div class="modal">
+  <div class="mh"><div class="mt" id="mc-t">Nuevo Cliente</div><button class="mcl" onclick="closeM('modal-cliente')">×</button></div>
+  <div class="mb">
+    <input type="hidden" id="mc-id">
+    <div class="fgr">
+      <div class="fg"><label>Nombre completo *</label><input type="text" id="mc-nm" placeholder="Nombre y apellido"></div>
+      <div class="fg"><label>Cédula / ID</label><input type="text" id="mc-cd" placeholder="000-000-0000"></div>
+    </div>
+    <div class="fgr">
+      <div class="fg"><label>Teléfono</label><input type="text" id="mc-tl" placeholder="+1 000 000 0000"></div>
+      <div class="fg"><label>Email</label><input type="email" id="mc-em" placeholder="correo@ejemplo.com"></div>
+    </div>
+    <div class="fgr">
+      <div class="fg"><label>Grupo</label><select id="mc-gp"><option value="">Sin grupo</option></select></div>
+      <div class="fg"><label>Rol</label><select id="mc-rl"><option value="miembro">👤 Miembro</option><option value="representante">⭐ Representante</option></select></div>
+    </div>
+    <div class="fg"><label>Dirección</label><textarea id="mc-dr" placeholder="Dirección completa…" style="min-height:55px"></textarea></div>
+    <div class="fg"><label>Notas</label><textarea id="mc-nt" placeholder="Información adicional…" style="min-height:50px"></textarea></div>
+  </div>
+  <div class="mft"><button class="btn bo" onclick="closeM('modal-cliente')">Cancelar</button><button class="btn bp" onclick="saveCliente()">Guardar cliente</button></div>
+</div>
+</div>
+
+<!-- Modal Factura manual -->
+<div class="ov" id="modal-factura" onclick="ovClick(event,'modal-factura')">
+<div class="modal">
+  <div class="mh"><div class="mt">Generar Factura</div><button class="mcl" onclick="closeM('modal-factura')">×</button></div>
+  <div class="mb">
+    <div class="fg"><label>Préstamo *</label><select id="mf-pr" onchange="fillFacInfo()" required><option value="">Seleccionar…</option></select></div>
+    <div class="infobox" id="fac-ibox"><span id="fac-itxt"></span></div>
+    <div class="fgr">
+      <div class="fg"><label>Monto ($) *</label><input type="number" id="mf-mn" placeholder="0.00" min="0" step="0.01"></div>
+      <div class="fg"><label>Fecha</label><input type="date" id="mf-fe"></div>
+    </div>
+    <div class="fg"><label>Concepto</label><input type="text" id="mf-co" placeholder="Ej: Cuota enero, Liquidación…"></div>
+    <div class="fgr">
+      <div class="fg"><label>Estado</label><select id="mf-es"><option value="pendiente">Pendiente</option><option value="pagada">Pagada</option></select></div>
+      <div class="fg"><label>N° Factura (opcional)</label><input type="text" id="mf-nu" placeholder="Auto: FC-0001"></div>
+    </div>
+    <div class="fg"><label>Notas adicionales</label><textarea id="mf-nt" placeholder="Términos, observaciones…"></textarea></div>
+  </div>
+  <div class="mft"><button class="btn bo" onclick="closeM('modal-factura')">Cancelar</button><button class="btn bp" onclick="saveFactura()">Generar</button></div>
+</div>
+</div>
+
+<!-- Modal Ver Factura -->
+<div class="ov" id="modal-ver-fac" onclick="ovClick(event,'modal-ver-fac')">
+<div class="modal mlg">
+  <div class="mh">
+    <div class="mt">Factura</div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <button class="btn bo b-sm" onclick="printInv()">🖨 Imprimir</button>
+      <button class="btn bp b-sm" onclick="shareInv()" id="btn-share" style="display:none">📤 Compartir</button>
+      <button class="btn bo b-sm" onclick="downloadInvPDF()">💾 Descargar PDF</button>
+      <button class="mcl" onclick="closeM('modal-ver-fac')">×</button>
+    </div>
+  </div>
+  <div class="mb" id="inv-render"></div>
+</div>
+</div>
+
+<!-- Modal Ver Cronograma de Cuotas -->
+<div class="ov" id="modal-cronograma" onclick="ovClick(event,'modal-cronograma')">
+<div class="modal mlg">
+  <div class="mh"><div class="mt">Cronograma de Pagos</div><button class="mcl" onclick="closeM('modal-cronograma')">×</button></div>
+  <div class="mb" id="cron-render"></div>
+</div>
+</div>
+
+<!-- Loading overlay -->
+<div id="loading-overlay" style="display:none;position:fixed;inset:0;background:rgba(15,25,35,.85);z-index:3000;align-items:center;justify-content:center;flex-direction:column;gap:16px">
+  <div style="font-family:'DM Serif Display',serif;font-size:26px;color:#fff">Fin<em style="color:#c9a84c;font-style:normal">Control</em></div>
+  <div style="display:flex;gap:6px">
+    <div style="width:8px;height:8px;border-radius:50%;background:#c9a84c;animation:pulse 1s .0s infinite"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:#c9a84c;animation:pulse 1s .2s infinite"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:#c9a84c;animation:pulse 1s .4s infinite"></div>
+  </div>
+  <div style="color:rgba(255,255,255,.5);font-size:13px">Cargando datos…</div>
+</div>
+<style>@keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}</style>
+
+<!-- Save indicator in sidebar footer -->
+
+<!-- Confirm -->
+<div id="cov"><div class="cbox"><div class="ctit" id="c-tit">¿Confirmar?</div><div class="cmsg" id="c-msg">Esta acción no se puede deshacer.</div><div class="cact"><button class="btn bo" onclick="closeCon()">Cancelar</button><button class="btn bd" id="c-ok">Eliminar</button></div></div></div>
+
+<input type="file" id="imp-file" accept=".json" style="display:none" onchange="doImport(event)">
+<div id="twrap"></div>
+
+<script>
+/* ═══ STATE ═══ */
+let DB={clientes:[],grupos:[],prestamos:[],pagos:[],facturas:[],config:{},subUsers:[]};
+let CREDS={user:'admin',pass:'admin123'};
+let SESSION={isAdmin:true,user:'admin',grupoId:null,perms:{}};
+let _eid=null, _conCb=null;
+let _saveTimer=null;
+
+/* ═══ CLOUD API ═══ */
+const API='./api';
+let _token=null;
+
+async function apiCall(endpoint,method='GET',body=null){
+  const opts={method,headers:{'Content-Type':'application/json'}};
+  if(_token)opts.headers['Authorization']='Bearer '+_token;
+  if(body)opts.body=JSON.stringify(body);
+  try{
+    const r=await fetch(API+endpoint,opts);
+    const data=await r.json();
+    if(r.status===401){doLogout();return null;}
+    return data;
+  }catch(e){
+    toast('Error de conexión al servidor',true);
+    return null;
+  }
+}
+
+async function dbLoad(){
+  const r=await apiCall('/datos.php');
+  if(r&&r.datos){
+    DB=r.datos;
+    if(!DB.subUsers)DB.subUsers=[];
+  }
+}
+
+function dbSave(){
+  // Debounce: espera 800ms para no saturar el servidor
+  clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(async()=>{
+    const indicator=document.getElementById('save-indicator');
+    if(indicator){indicator.textContent='💾 Guardando…';indicator.style.color='var(--ora)';}
+    const payload={...DB,creds:CREDS};
+    const r=await apiCall('/datos.php','POST',payload);
+    if(indicator){
+      if(r?.ok){indicator.textContent='✅ Guardado';indicator.style.color='var(--grn)';}
+      else{indicator.textContent='⚠️ Error al guardar';indicator.style.color='var(--red)';}
+      setTimeout(()=>{if(indicator)indicator.textContent='';},3000);
+    }
+  },800);
+}
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function today(){return new Date().toISOString().slice(0,10)}
+function ini(n){return(n||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
+
+/* ═══ CONFIG ═══ */
+function cfg(k,def){return DB.config&&DB.config[k]!==undefined?DB.config[k]:def}
+function sym(){return cfg('moneda','$')}
+function fmt(n){return sym()+(+n||0).toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtN(n){return(+n||0).toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:2})}
+
+/* ═══ PERMS ═══ */
+function canDo(perm){return SESSION.isAdmin||SESSION.perms[perm]===true;}
+function applySessionRestrictions(){
+  if(SESSION.isAdmin)return;
+  document.querySelectorAll('.sbi').forEach(b=>{
+    const oc=b.getAttribute('onclick')||'';
+    if(oc.includes("'config'")||oc.includes("exportData")||oc.includes("importData"))b.style.display='none';
+  });
+  const gr=DB.grupos.find(g=>g.id===SESSION.grupoId);
+  const tag=gr?` · Grupo: ${gr.nombre}`:'';
+  document.getElementById('sbusr').textContent=SESSION.user+tag;
+}
+
+/* ═══ AUTH ═══ */
+async function doLogin(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value;
+  if(!u||!p){toast('Ingresa usuario y contraseña',true);return;}
+  const btn=document.querySelector('.lbtn');
+  if(btn){btn.textContent='Verificando…';btn.disabled=true;}
+  const r=await apiCall('/login.php','POST',{usuario:u,clave:p});
+  if(btn){btn.textContent='Iniciar sesión';btn.disabled=false;}
+  if(!r||r.error){
+    const e=document.getElementById('lerr');e.style.display='block';
+    document.getElementById('lp').value='';
+    setTimeout(()=>e.style.display='none',3000);
+    return;
+  }
+  _token=r.token;
+  SESSION={isAdmin:r.esAdmin,user:r.usuario,nombre:r.nombre,grupoId:r.grupoId,perms:r.perms||{}};
+  // Guardar token en sessionStorage para recargas
+  sessionStorage.setItem('fc_token',_token);
+  sessionStorage.setItem('fc_session',JSON.stringify(SESSION));
+  await startSession(r.nombre||r.usuario);
+}
+async function startSession(displayName){
+  document.getElementById('ls').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('sbusr').textContent=displayName;
+  document.getElementById('sbav').textContent=(displayName[0]||'U').toUpperCase();
+  applyTheme();
+  // Cargar datos del servidor
+  const loading=document.getElementById('loading-overlay');
+  if(loading)loading.style.display='flex';
+  await dbLoad();
+  if(loading)loading.style.display='none';
+  loadConfig();
+  applySessionRestrictions();
+  renderDashboard(); updateAlertBadge();
+}
+async function doLogout(){
+  await apiCall('/logout.php','POST');
+  _token=null;
+  SESSION={isAdmin:true,user:'admin',grupoId:null,perms:{}};
+  sessionStorage.removeItem('fc_token');
+  sessionStorage.removeItem('fc_session');
+  document.querySelectorAll('.sbi').forEach(b=>b.style.display='');
+  document.getElementById('ls').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('lp').value='';
+  document.getElementById('lu').value='';
+}
+// Auto-restore session on page reload
+window.addEventListener('load',async()=>{
+  const savedToken=sessionStorage.getItem('fc_token');
+  const savedSession=sessionStorage.getItem('fc_session');
+  if(savedToken&&savedSession){
+    _token=savedToken;
+    SESSION=JSON.parse(savedSession);
+    await startSession(SESSION.nombre||SESSION.user);
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('ls').style.display!=='none'&&e.key==='Enter')doLogin();
+  if(e.key==='Escape'){document.querySelectorAll('.ov.open').forEach(m=>m.classList.remove('open'));closeCon();}
+});
+
+/* ═══ NAVIGATION ═══ */
+function nav(id){
+  // Block config for sub-users
+  if(id==='config'&&!SESSION.isAdmin){toast('Sin acceso a configuración',true);return;}
+  if(id==='alertas'&&!canDo('ver')){toast('Sin permiso',true);return;}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sbi').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const b=[...document.querySelectorAll('.sbi')].find(b=>b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+id+"'"));
+  if(b)b.classList.add('active');
+  closeSB();
+  ({dashboard:renderDashboard,alertas:renderAlertas,prestamos:renderPrestamos,pagos:renderPagos,facturas:renderFacturas,grupos:renderGrupos,clientes:renderClientes,config:loadConfig})[id]?.();
+}
+
+/* ═══ SIDEBAR MOBILE ═══ */
+function toggleSB(){document.getElementById('sb').classList.toggle('open');document.getElementById('sbov').classList.toggle('show');}
+function closeSB(){document.getElementById('sb').classList.remove('open');document.getElementById('sbov').classList.remove('show');}
+
+/* ═══ THEME ═══ */
+function toggleTheme(){const d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'':'dark');localStorage.setItem('fc_theme',d?'light':'dark');document.querySelectorAll('.tt-btn').forEach(b=>b.textContent=d?'🌙':'☀️');}
+function applyTheme(){const t=localStorage.getItem('fc_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'');document.querySelectorAll('.tt-btn').forEach(b=>b.textContent=t==='dark'?'☀️':'🌙');}
+
+/* ═══ MODALS ═══ */
+function openM(id){
+  if(id==='modal-prestamo')prepPM();
+  if(id==='modal-pago')prepPagM();
+  if(id==='modal-grupo')prepGM();
+  if(id==='modal-cliente')prepCM();
+  if(id==='modal-factura')prepFacM();
+  document.getElementById(id).classList.add('open');
+}
+function closeM(id){document.getElementById(id).classList.remove('open');_eid=null;}
+function ovClick(e,id){if(e.target.id===id)closeM(id);}
+
+/* ═══ CONFIRM ═══ */
+function con2(t,m,cb){document.getElementById('c-tit').textContent=t;document.getElementById('c-msg').textContent=m;document.getElementById('cov').classList.add('open');document.getElementById('c-ok').onclick=()=>{cb();closeCon();};}
+function closeCon(){document.getElementById('cov').classList.remove('open');}
+
+/* ═══ HELPERS ═══ */
+function selOpts(arr,lf,empty,cur){return`<option value="">${empty}</option>`+arr.map(i=>`<option value="${i.id}"${i.id===cur?' selected':''}>${i[lf]}</option>`).join('')}
+function pagadoDe(pid){return DB.pagos.filter(p=>p.prestamoId===pid).reduce((a,p)=>a+p.monto,0)}
+function saldoDe(p){return Math.max(0,p.total-pagadoDe(p.id))}
+function pc(pct){return pct<30?'plo':pct<70?'pmi':'phi'}
+const COLMAP={gold:'#c9a84c',blue:'#2563eb',green:'#2e7d5e',red:'#c94c4c',purple:'#7c3aed'};
+
+/* ═══ FRECUENCIA ═══ */
+const FREC_LABEL={unico:'Único',semanal:'Semanal',quincenal:'Quincenal',mensual:'Mensual'};
+function diasFrecuencia(frec){return{unico:0,semanal:7,quincenal:15,mensual:30}[frec]||30}
+function addDays(dateStr,days){const d=new Date(dateStr);d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)}
+function addMonths(dateStr,n){const d=new Date(dateStr);d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,10)}
+
+function calcFechaVen(ini,frec,ncuotas){
+  if(!ini)return'';
+  if(frec==='unico')return addDays(ini,30);
+  const n=parseInt(ncuotas)||1;
+  if(frec==='semanal')return addDays(ini,n*7);
+  if(frec==='quincenal')return addDays(ini,n*15);
+  if(frec==='mensual')return addMonths(ini,n);
+  return'';
+}
+
+function generarCronograma(p){
+  const cuotas=[];
+  if(p.frecuencia==='unico'){
+    cuotas.push({num:1,fecha:p.fechaVen||addDays(p.fechaIni,30),monto:p.total});
+    return cuotas;
+  }
+  const n=parseInt(p.numCuotas)||1;
+  const cuota=p.cuota||p.total/n;
+  for(let i=1;i<=n;i++){
+    let fecha;
+    if(p.frecuencia==='semanal')fecha=addDays(p.fechaIni,i*7);
+    else if(p.frecuencia==='quincenal')fecha=addDays(p.fechaIni,i*15);
+    else fecha=addMonths(p.fechaIni,i);
+    cuotas.push({num:i,fecha,monto:i===n?p.total-(cuota*(n-1)):+cuota.toFixed(2)});
+  }
+  return cuotas;
+}
+
+function cuotaEstado(cuota,pagos,prestamoId){
+  const hoy=today();
+  // sum pagos up to this cuota num
+  const pagosOrd=[...pagos].filter(p=>p.prestamoId===prestamoId).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const acum=pagosOrd.slice(0,cuota.num).reduce((a,p)=>a+p.monto,0);
+  const cuotasAcum=cuota.num*cuota.monto;
+  if(acum>=cuotasAcum)return'pagada';
+  if(cuota.fecha<hoy)return'vencida';
+  const dias=Math.round((new Date(cuota.fecha)-new Date(hoy))/(1000*60*60*24));
+  if(dias<=parseInt(cfg('diasAlerta',7)))return'proxima';
+  return'pendiente';
+}
+
+/* ═══ PRÉSTAMO MODAL ═══ */
+function prepPM(data){
+  document.getElementById('mp-cl').innerHTML=selOpts(DB.clientes,'nombre','Seleccionar…',data?.clienteId);
+  document.getElementById('mp-gp').innerHTML=selOpts(DB.grupos,'nombre','Sin grupo',data?.grupoId);
+  if(!data){
+    _eid=null;
+    document.getElementById('mpt').textContent='Nuevo Préstamo';
+    document.getElementById('mp-id').value='';
+    document.getElementById('mp-cap').value='';
+    document.getElementById('mp-int').value='';
+    document.getElementById('mp-ini').value=today();
+    document.getElementById('mp-ven').value='';
+    document.getElementById('mp-notas').value='';
+    document.getElementById('mp-tipo').value='sane';
+    document.getElementById('mp-frec').value='unico';
+    document.getElementById('mp-ncuotas').value='';
+    document.getElementById('mp-periodos').value='';
+    document.getElementById('mp-cuota-est').value='';
+    document.getElementById('mp-est').value='activo';
+    document.getElementById('mp-calc').textContent='';
+    tipoChange();
+  } else {
+    _eid=data.id;
+    document.getElementById('mpt').textContent='Editar Préstamo';
+    document.getElementById('mp-id').value=data.id;
+    document.getElementById('mp-cap').value=data.capital;
+    document.getElementById('mp-int').value=data.interes;
+    document.getElementById('mp-ini').value=data.fechaIni;
+    document.getElementById('mp-ven').value=data.fechaVen||'';
+    document.getElementById('mp-notas').value=data.notas||'';
+    document.getElementById('mp-tipo').value=data.tipo||'sane';
+    document.getElementById('mp-frec').value=data.frecuencia||'unico';
+    document.getElementById('mp-ncuotas').value=data.numCuotas||'';
+    document.getElementById('mp-periodos').value=data.numCuotas||'';
+    document.getElementById('mp-est').value=data.estado;
+    tipoChange();
+    calcTotal();
+  }
+}
+function tipoChange(){
+  const tipo=document.getElementById('mp-tipo').value;
+  if(tipo==='sane'){
+    document.getElementById('mp-frec').value='unico';
+    document.getElementById('mp-periodos-row').style.display='none';
+    document.getElementById('mp-ncuotas-row').style.display='none';
+  } else {
+    const frec=document.getElementById('mp-frec').value;
+    if(frec==='unico')document.getElementById('mp-frec').value='mensual';
+    frecChange();
+  }
+  calcTotal();
+}
+function frecChange(){
+  const tipo=document.getElementById('mp-tipo').value;
+  const frec=document.getElementById('mp-frec').value;
+  const pr=document.getElementById('mp-periodos-row');
+  const nc=document.getElementById('mp-ncuotas-row');
+  if(frec==='unico'){
+    pr.style.display='none';nc.style.display='none';
+  } else if(tipo==='cuotas'){
+    nc.style.display='none';pr.style.display='grid';
+    const lbl={'semanal':'Número de semanas','quincenal':'Número de quincenas','mensual':'Número de meses'}[frec]||'Períodos';
+    const hint={'semanal':'ej: 8 semanas = 2 meses','quincenal':'ej: 6 quincenas = 3 meses','mensual':'ej: 12 meses = 1 año'}[frec]||'';
+    document.getElementById('mp-periodos-lbl').textContent=lbl;
+    document.getElementById('mp-periodos-hint').textContent=hint;
+  } else {
+    pr.style.display='none';nc.style.display='none';
+  }
+  calcTotal();
+}
+function calcTotal(){
+  const cap=parseFloat(document.getElementById('mp-cap').value)||0;
+  const int=parseFloat(document.getElementById('mp-int').value)||0;
+  const total=+(cap*(1+int/100)).toFixed(2);
+  const tipo=document.getElementById('mp-tipo').value;
+  const frec=document.getElementById('mp-frec').value;
+  const ini=document.getElementById('mp-ini').value;
+  const calc=document.getElementById('mp-calc');
+  // determine nc from periodos or ncuotas
+  let nc=0;
+  if(tipo==='cuotas'&&frec!=='unico'){
+    nc=parseInt(document.getElementById('mp-periodos').value)||0;
+  } else if(tipo==='cuotas'){
+    nc=parseInt(document.getElementById('mp-ncuotas').value)||0;
+  }
+  if(cap>0){
+    calc.textContent=`Total: ${fmt(total)} · Interés: ${fmt(total-cap)}`;
+    if(tipo==='cuotas'&&nc>0){
+      const cuota=total/nc;
+      document.getElementById('mp-cuota-est').value=fmtN(cuota);
+      if(ini)document.getElementById('mp-ven').value=calcFechaVen(ini,frec,nc);
+    } else if(tipo==='sane'&&ini){
+      document.getElementById('mp-ven').value=calcFechaVen(ini,frec,1);
+    }
+  } else calc.textContent='';
+}
+function savePrestamo(){
+  const clienteId=document.getElementById('mp-cl').value;
+  const capital=parseFloat(document.getElementById('mp-cap').value);
+  const ini=document.getElementById('mp-ini').value;
+  if(!clienteId){toast('Selecciona un cliente',true);return;}
+  if(!capital||capital<=0){toast('Capital debe ser mayor a 0',true);return;}
+  if(!ini){toast('Ingresa la fecha de inicio',true);return;}
+  const interes=parseFloat(document.getElementById('mp-int').value)||0;
+  const tipo=document.getElementById('mp-tipo').value;
+  const frec=document.getElementById('mp-frec').value;
+  // nc from periodos (new) or ncuotas fallback
+  const nc=tipo==='cuotas'&&frec!=='unico'
+    ?(parseInt(document.getElementById('mp-periodos').value)||parseInt(document.getElementById('mp-ncuotas').value)||1)
+    :(parseInt(document.getElementById('mp-ncuotas').value)||1);
+  const total=+(capital*(1+interes/100)).toFixed(2);
+  const cuota=tipo==='cuotas'?+(total/nc).toFixed(2):total;
+  const ven=document.getElementById('mp-ven').value||calcFechaVen(ini,frec,nc);
+  const obj={
+    id:document.getElementById('mp-id').value||uid(),
+    clienteId,grupoId:document.getElementById('mp-gp').value||null,
+    capital,interes,total,tipo,frecuencia:frec,
+    numCuotas:tipo==='cuotas'?nc:1,cuota,
+    fechaIni:ini,fechaVen:ven,
+    estado:document.getElementById('mp-est').value,
+    notas:document.getElementById('mp-notas').value,
+    creadoEn:_eid?(DB.prestamos.find(p=>p.id===_eid)?.creadoEn||new Date().toISOString()):new Date().toISOString()
+  };
+  if(_eid){const i=DB.prestamos.findIndex(p=>p.id===_eid);DB.prestamos[i]=obj;}
+  else DB.prestamos.push(obj);
+  dbSave();closeM('modal-prestamo');renderPrestamos();updateAlertBadge();
+  toast(_eid?'Préstamo actualizado ✓':'Préstamo creado ✓');
+}
+function editPrestamo(id){prepPM(DB.prestamos.find(p=>p.id===id));openM('modal-prestamo');}
+function delPrestamo(id){
+  const p=DB.prestamos.find(x=>x.id===id);const cl=DB.clientes.find(c=>c.id===p?.clienteId);
+  con2('Eliminar préstamo',`¿Eliminar el préstamo de ${cl?.nombre||'este cliente'}?`,()=>{
+    DB.prestamos=DB.prestamos.filter(x=>x.id!==id);DB.pagos=DB.pagos.filter(p=>p.prestamoId!==id);
+    dbSave();renderPrestamos();updateAlertBadge();toast('Préstamo eliminado.');
+  });
+}
+function verCronograma(id){
+  const p=DB.prestamos.find(x=>x.id===id);
+  const cl=DB.clientes.find(c=>c.id===p.clienteId);
+  const cuotas=generarCronograma(p);
+  const pagado=pagadoDe(id);
+  const rows=cuotas.map(c=>{
+    const est=cuotaEstado(c,DB.pagos,id);
+    const cls=est==='pagada'?'cuota-pagada':est==='vencida'?'cuota-vencida':est==='proxima'?'cuota-proxima':'';
+    const icon=est==='pagada'?'✅':est==='vencida'?'🔴':est==='proxima'?'🟡':'⚪';
+    return`<tr class="${cls}"><td>${c.num}</td><td>${c.fecha}</td><td class="mono">${fmt(c.monto)}</td><td>${icon} ${est}</td><td><button class="btn bs b-sm" onclick="pagarCuota('${id}',${c.monto},'${c.fecha}')">💳 Pagar</button></td></tr>`;
+  }).join('');
+  const pct=Math.min(100,Math.round(pagado/p.total*100));
+  document.getElementById('cron-render').innerHTML=`
+    <div style="margin-bottom:16px">
+      <div style="font-family:'DM Serif Display',serif;font-size:18px;margin-bottom:6px">${cl?.nombre||'N/A'}</div>
+      <div style="font-size:12px;color:var(--ink3)">Capital: ${fmt(p.capital)} · Interés: ${p.interes}% · Total: ${fmt(p.total)} · Frecuencia: ${FREC_LABEL[p.frecuencia]}</div>
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Pagado: ${fmt(pagado)}</span><span>${pct}%</span></div>
+        <div class="pw"><div class="pb ${pc(pct)}" style="width:${pct}%"></div></div>
+        <div style="font-size:12px;color:var(--ink3);margin-top:4px">Saldo: ${fmt(saldoDe(p))}</div>
+      </div>
+    </div>
+    <div class="sched-wrap"><div class="tres"><table><thead><tr><th>#</th><th>Fecha</th><th>Cuota</th><th>Estado</th><th>Acción</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  openM('modal-cronograma');
+}
+function pagarCuota(prestamoId,monto,fecha){
+  closeM('modal-cronograma');
+  prepPagM();
+  document.getElementById('mpg-pr').value=prestamoId;
+  document.getElementById('mpg-mn').value=monto.toFixed(2);
+  document.getElementById('mpg-fe').value=today();
+  fillPagoInfo();
+  openM('modal-pago');
+}
+function regPagoPrestamo(id){
+  prepPagM();
+  document.getElementById('mpg-pr').value=id;
+  fillPagoInfo();
+  openM('modal-pago');
+}
+function genFacPrestamo(id){
+  prepFacM();
+  document.getElementById('mf-pr').value=id;
+  fillFacInfo();
+  openM('modal-factura');
+}
+
+/* ═══ PAGO MODAL ═══ */
+function prepPagM(data){
+  const opts=DB.prestamos.map(p=>{const cl=DB.clientes.find(c=>c.id===p.clienteId);return`<option value="${p.id}"${p.id===data?.prestamoId?' selected':''}>${cl?cl.nombre:'N/A'} — ${fmt(p.capital)} (${p.estado})</option>`;}).join('');
+  document.getElementById('mpg-pr').innerHTML='<option value="">Seleccionar…</option>'+opts;
+  document.getElementById('pago-ibox').style.display='none';
+  document.getElementById('pago-quick').style.display='none';
+  document.getElementById('pago-quick-btns').innerHTML='';
+  if(!data){
+    _eid=null;['mpg-id','mpg-mn','mpg-rf','mpg-nt'].forEach(f=>document.getElementById(f).value='');
+    document.getElementById('mpg-fe').value=today();
+    document.getElementById('mpg-mt').value='efectivo';
+    document.getElementById('mpg-autofac').checked=true;
+  } else {
+    _eid=data.id;
+    document.getElementById('mpg-id').value=data.id;
+    document.getElementById('mpg-pr').value=data.prestamoId;
+    document.getElementById('mpg-mn').value=data.monto;
+    document.getElementById('mpg-fe').value=data.fecha;
+    document.getElementById('mpg-mt').value=data.metodo;
+    document.getElementById('mpg-rf').value=data.ref||'';
+    document.getElementById('mpg-nt').value=data.nota||'';
+    fillPagoInfo();
+  }
+}
+function fillPagoInfo(){
+  const pid=document.getElementById('mpg-pr').value;
+  const box=document.getElementById('pago-ibox');
+  const quick=document.getElementById('pago-quick');
+  if(!pid){box.style.display='none';quick.style.display='none';return;}
+  const p=DB.prestamos.find(x=>x.id===pid);if(!p){box.style.display='none';quick.style.display='none';return;}
+  const pag=pagadoDe(pid);const sd=saldoDe(p);
+  document.getElementById('pago-itxt').innerHTML=`Total: <strong>${fmt(p.total)}</strong> · Pagado: <strong style="color:var(--grn)">${fmt(pag)}</strong> · Saldo: <strong style="color:${sd>0?'var(--red)':'var(--grn)'}">${fmt(sd)}</strong>`;
+  box.style.display='block';
+  // Build quick buttons
+  const btns=[];
+  const cuota=p.cuota||p.total;
+  const frec=p.frecuencia||'unico';
+  const labels={semanal:'1 semana',quincenal:'1 quincena',mensual:'1 mes',unico:'Pago total'};
+  // 1 period
+  if(frec!=='unico'&&cuota<sd)btns.push({label:`${labels[frec]} — ${fmt(cuota)}`,val:cuota});
+  // 2 periods
+  if(frec==='semanal'&&cuota*2<=sd)btns.push({label:`2 semanas — ${fmt(cuota*2)}`,val:cuota*2});
+  if(frec==='quincenal'&&cuota*2<=sd)btns.push({label:`2 quincenas — ${fmt(cuota*2)}`,val:cuota*2});
+  if(frec==='mensual'&&cuota*2<=sd)btns.push({label:`2 meses — ${fmt(cuota*2)}`,val:cuota*2});
+  // 3 periods
+  if(frec==='semanal'&&cuota*3<=sd)btns.push({label:`3 semanas — ${fmt(cuota*3)}`,val:cuota*3});
+  if(frec==='mensual'&&cuota*3<=sd)btns.push({label:`3 meses — ${fmt(cuota*3)}`,val:cuota*3});
+  // Saldo total
+  if(sd>0&&sd!==cuota)btns.push({label:`Saldo total — ${fmt(sd)}`,val:sd,gold:true});
+  document.getElementById('pago-quick-btns').innerHTML=btns.map(b=>
+    `<button type="button" class="btn b-sm ${b.gold?'bg2':'bo'}" onclick="setMonto(${b.val.toFixed(2)})">${b.label}</button>`
+  ).join('');
+  quick.style.display='block';
+  // Only auto-fill if field is empty
+  if(!document.getElementById('mpg-mn').value&&sd>0)document.getElementById('mpg-mn').value=sd.toFixed(2);
+}
+function setMonto(v){document.getElementById('mpg-mn').value=v;}
+function savePago(){
+  const pid=document.getElementById('mpg-pr').value;
+  const monto=parseFloat(document.getElementById('mpg-mn').value);
+  const fecha=document.getElementById('mpg-fe').value;
+  if(!pid){toast('Selecciona un préstamo',true);return;}
+  if(!monto||monto<=0){toast('Ingresa un monto válido',true);return;}
+  if(!fecha){toast('Ingresa la fecha',true);return;}
+  const obj={
+    id:document.getElementById('mpg-id').value||uid(),
+    prestamoId:pid,monto,fecha,
+    metodo:document.getElementById('mpg-mt').value,
+    ref:document.getElementById('mpg-rf').value,
+    nota:document.getElementById('mpg-nt').value,
+    creadoEn:new Date().toISOString()
+  };
+  const ei=DB.pagos.findIndex(p=>p.id===obj.id);
+  if(ei>=0)DB.pagos[ei]=obj;else DB.pagos.push(obj);
+  const pr=DB.prestamos.find(p=>p.id===pid);
+  if(pr){const tot=DB.pagos.filter(p=>p.prestamoId===pid).reduce((a,p)=>a+p.monto,0);if(tot>=pr.total&&pr.estado!=='pagado'){pr.estado='pagado';toast('✅ Préstamo marcado como PAGADO');}}
+  const autoFac=document.getElementById('mpg-autofac').checked;
+  dbSave();closeM('modal-pago');renderPagos();updateAlertBadge();
+  toast('Pago registrado ✓');
+  if(autoFac)autoGenerarFactura(pid,monto,fecha,document.getElementById('mpg-mt').value);
+}
+function autoGenerarFactura(prestamoId,monto,fecha,metodo){
+  const pr=DB.prestamos.find(p=>p.id===prestamoId);
+  const cl=pr?DB.clientes.find(c=>c.id===pr.clienteId):null;
+  const num='FC-'+String(DB.facturas.length+1).padStart(4,'0');
+  // Calculate which cuota number this payment corresponds to
+  const pagosAnteriores=DB.pagos.filter(p=>p.prestamoId===prestamoId).length;
+  const totalCuotas=pr?.numCuotas||1;
+  const cuotaNum=Math.min(pagosAnteriores,totalCuotas);
+  const cuotaLabel=totalCuotas>1?` — Cuota ${cuotaNum}/${totalCuotas}`:'';
+  const frecLabel=FREC_LABEL[pr?.frecuencia||'unico'];
+  const f={
+    id:uid(),numero:num,prestamoId,monto,
+    clienteId:pr?.clienteId||null,clienteNombre:cl?.nombre||'N/A',
+    fecha,
+    concepto:`Pago ${frecLabel}${cuotaLabel}`,
+    cuotaNum,totalCuotas,
+    estado:'pagada',notas:'Generada automáticamente',creadoEn:new Date().toISOString()
+  };
+  DB.facturas.push(f);dbSave();
+  setTimeout(()=>{renderFacturas();verFactura(f.id);},400);
+}
+function editPago(id){prepPagM(DB.pagos.find(p=>p.id===id));openM('modal-pago');}
+function delPago(id){con2('Eliminar pago','¿Eliminar este pago?',()=>{DB.pagos=DB.pagos.filter(p=>p.id!==id);dbSave();renderPagos();updateAlertBadge();toast('Pago eliminado.');});}
+
+/* ═══ GRUPO MODAL ═══ */
+function prepGM(data){
+  if(!data){_eid=null;document.getElementById('mg-t').textContent='Nuevo Grupo';['mg-id','mg-nm','mg-zn','mg-rp','mg-tl','mg-ds'].forEach(f=>document.getElementById(f).value='');document.getElementById('mg-cl').value='gold';}
+  else{_eid=data.id;document.getElementById('mg-t').textContent='Editar Grupo';document.getElementById('mg-id').value=data.id;document.getElementById('mg-nm').value=data.nombre;document.getElementById('mg-zn').value=data.zona||'';document.getElementById('mg-rp').value=data.representante||'';document.getElementById('mg-tl').value=data.telefono||'';document.getElementById('mg-ds').value=data.descripcion||'';document.getElementById('mg-cl').value=data.color||'gold';}
+}
+function saveGrupo(){
+  const nombre=document.getElementById('mg-nm').value.trim();
+  if(!nombre){toast('Ingresa el nombre',true);return;}
+  const id=document.getElementById('mg-id').value||uid();
+  const obj={id,nombre,zona:document.getElementById('mg-zn').value,representante:document.getElementById('mg-rp').value,telefono:document.getElementById('mg-tl').value,descripcion:document.getElementById('mg-ds').value,color:document.getElementById('mg-cl').value};
+  const ei=DB.grupos.findIndex(g=>g.id===id);if(ei>=0)DB.grupos[ei]=obj;else DB.grupos.push(obj);
+  dbSave();closeM('modal-grupo');renderGrupos();toast('Grupo guardado ✓');
+}
+function editGrupo(id){prepGM(DB.grupos.find(g=>g.id===id));openM('modal-grupo');}
+function delGrupo(id){con2('Eliminar grupo','¿Eliminar este grupo?',()=>{DB.grupos=DB.grupos.filter(g=>g.id!==id);DB.clientes.forEach(c=>{if(c.grupoId===id)c.grupoId=null;});DB.prestamos.forEach(p=>{if(p.grupoId===id)p.grupoId=null;});dbSave();renderGrupos();toast('Grupo eliminado.');});}
+
+/* ═══ CLIENTE MODAL ═══ */
+function prepCM(data){
+  document.getElementById('mc-gp').innerHTML=selOpts(DB.grupos,'nombre','Sin grupo',data?.grupoId);
+  if(!data){_eid=null;document.getElementById('mc-t').textContent='Nuevo Cliente';['mc-id','mc-nm','mc-cd','mc-tl','mc-em','mc-dr','mc-nt'].forEach(f=>document.getElementById(f).value='');document.getElementById('mc-rl').value='miembro';}
+  else{_eid=data.id;document.getElementById('mc-t').textContent='Editar Cliente';document.getElementById('mc-id').value=data.id;document.getElementById('mc-nm').value=data.nombre;document.getElementById('mc-cd').value=data.cedula||'';document.getElementById('mc-tl').value=data.telefono||'';document.getElementById('mc-em').value=data.email||'';document.getElementById('mc-dr').value=data.direccion||'';document.getElementById('mc-nt').value=data.notas||'';document.getElementById('mc-gp').value=data.grupoId||'';document.getElementById('mc-rl').value=data.rol||'miembro';}
+}
+function saveCliente(){
+  const nombre=document.getElementById('mc-nm').value.trim();if(!nombre){toast('Ingresa el nombre',true);return;}
+  const id=document.getElementById('mc-id').value||uid();
+  const obj={id,nombre,cedula:document.getElementById('mc-cd').value,telefono:document.getElementById('mc-tl').value,email:document.getElementById('mc-em').value,grupoId:document.getElementById('mc-gp').value||null,rol:document.getElementById('mc-rl').value,direccion:document.getElementById('mc-dr').value,notas:document.getElementById('mc-nt').value};
+  const ei=DB.clientes.findIndex(c=>c.id===id);if(ei>=0)DB.clientes[ei]=obj;else DB.clientes.push(obj);
+  dbSave();closeM('modal-cliente');renderClientes();toast('Cliente guardado ✓');
+}
+function editCliente(id){prepCM(DB.clientes.find(c=>c.id===id));openM('modal-cliente');}
+function delCliente(id){
+  const c=DB.clientes.find(x=>x.id===id);
+  if(DB.prestamos.some(p=>p.clienteId===id)){toast('Tiene préstamos activos, no se puede eliminar',true);return;}
+  con2('Eliminar cliente',`¿Eliminar a ${c?.nombre}?`,()=>{DB.clientes=DB.clientes.filter(c=>c.id!==id);dbSave();renderClientes();toast('Cliente eliminado.');});
+}
+
+/* ═══ FACTURA MODAL ═══ */
+function prepFacM(){
+  const opts=DB.prestamos.map(p=>{const cl=DB.clientes.find(c=>c.id===p.clienteId);return`<option value="${p.id}">${cl?cl.nombre:'N/A'} — ${fmt(p.capital)} (${p.estado})</option>`;}).join('');
+  document.getElementById('mf-pr').innerHTML='<option value="">Seleccionar…</option>'+opts;
+  document.getElementById('fac-ibox').style.display='none';
+  document.getElementById('mf-fe').value=today();
+  ['mf-mn','mf-co','mf-nt','mf-nu'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('mf-es').value='pendiente';
+}
+function fillFacInfo(){
+  const pid=document.getElementById('mf-pr').value;
+  const box=document.getElementById('fac-ibox');
+  if(!pid){box.style.display='none';return;}
+  const p=DB.prestamos.find(x=>x.id===pid);if(!p){box.style.display='none';return;}
+  const sd=saldoDe(p);
+  document.getElementById('fac-itxt').innerHTML=`Total: <strong>${fmt(p.total)}</strong> · Saldo: <strong style="color:${sd>0?'var(--red)':'var(--grn)'}">${fmt(sd)}</strong>`;
+  if(!document.getElementById('mf-mn').value)document.getElementById('mf-mn').value=sd.toFixed(2);
+  box.style.display='block';
+}
+function saveFactura(){
+  const pid=document.getElementById('mf-pr').value;
+  const monto=parseFloat(document.getElementById('mf-mn').value);
+  if(!pid||!monto){toast('Completa los campos requeridos',true);return;}
+  const pr=DB.prestamos.find(p=>p.id===pid);const cl=pr?DB.clientes.find(c=>c.id===pr.clienteId):null;
+  const numCustom=document.getElementById('mf-nu').value.trim();
+  const num=numCustom||'FC-'+String(DB.facturas.length+1).padStart(4,'0');
+  const pagosAnteriores=DB.pagos.filter(p=>p.prestamoId===pid).length;
+  const totalCuotas=pr?.numCuotas||1;
+  const cuotaNum=Math.min(pagosAnteriores+1,totalCuotas);
+  const obj={id:uid(),numero:num,prestamoId:pid,monto,clienteId:pr?.clienteId||null,clienteNombre:cl?.nombre||'N/A',fecha:document.getElementById('mf-fe').value,concepto:document.getElementById('mf-co').value||`Pago ${FREC_LABEL[pr?.frecuencia||'unico']} — Cuota ${cuotaNum}/${totalCuotas}`,cuotaNum,totalCuotas,estado:document.getElementById('mf-es').value,notas:document.getElementById('mf-nt').value,creadoEn:new Date().toISOString()};
+  DB.facturas.push(obj);dbSave();closeM('modal-factura');renderFacturas();
+  toast('Factura generada ✓');setTimeout(()=>verFactura(obj.id),300);
+}
+function editFacEstado(id,est){const f=DB.facturas.find(x=>x.id===id);if(f){f.estado=est;dbSave();renderFacturas();toast('Estado actualizado ✓');}}
+function delFactura(id){con2('Eliminar factura','¿Eliminar esta factura?',()=>{DB.facturas=DB.facturas.filter(f=>f.id!==id);dbSave();renderFacturas();toast('Factura eliminada.');});}
+
+/* ═══ VER FACTURA ═══ */
+function verFactura(id){
+  _lastInvId=id;
+  const f=DB.facturas.find(x=>x.id===id);if(!f)return;
+  const pr=DB.prestamos.find(p=>p.id===f.prestamoId);
+  const cl=pr?DB.clientes.find(c=>c.id===pr.clienteId):null;
+  const gr=pr?.grupoId?DB.grupos.find(g=>g.id===pr.grupoId):null;
+  const pagado=pr?pagadoDe(pr.id):0;const sd=pr?saldoDe(pr):0;
+  const c=DB.config||{};
+  const bizName=c.nombre||'';const bizDueno=c.dueno||'';const bizTel=c.tel||'';const bizEmail=c.email||'';const bizDir=c.dir||'';const bizRnc=c.rnc||'';
+  const invName=c.invname||'FinControl';const logo=c.logo||'';const invNote=c.invnote||'';const terms=c.terms||'';
+  const acColor=c.color||'#c9a84c';
+  const logoHtml=logo?`<img src="${logo}" class="inv-custom-logo" alt="logo">`:'';
+
+  // Cuota simple text
+  const cuotaNum=f.cuotaNum||null;
+  const totalCuotas=f.totalCuotas||pr?.numCuotas||1;
+  const frecLabel=FREC_LABEL[pr?.frecuencia||'unico'];
+  const cuotaText=cuotaNum&&totalCuotas>1?`${cuotaNum}/${totalCuotas}`:'';
+
+  document.getElementById('inv-render').innerHTML=`
+  <div class="inv">
+    <div class="inv-top" style="border-bottom-color:${acColor}">
+      <div>${logoHtml}<div class="inv-brand" style="color:#0f1923">${invName}</div>${bizName?`<div class="inv-brand-s">${bizName}${bizDueno?' · '+bizDueno:''}</div>`:''}${bizDir?`<div class="inv-brand-s">📍 ${bizDir}</div>`:''}${bizTel?`<div class="inv-brand-s">📞 ${bizTel}${bizEmail?' · '+bizEmail:''}</div>`:''}${bizRnc?`<div class="inv-brand-s">RNC: ${bizRnc}</div>`:''}</div>
+      <div class="inv-num"><strong style="color:${acColor}">${f.numero}</strong><span>Fecha: ${f.fecha}</span></div>
+    </div>
+    <div class="inv-pts">
+      <div>
+        <div class="inv-pl">Prestatario</div>
+        <div class="inv-pn">${f.clienteNombre}</div>
+        <div class="inv-pd">${cl?.cedula?'Cédula: '+cl.cedula+'<br>':''}${cl?.telefono?'Tel: '+cl.telefono+'<br>':''}${cl?.email?cl.email+'<br>':''}${cl?.direccion||''}</div>
+      </div>
+      <div>
+        <div class="inv-pl">Detalle del préstamo</div>
+        <div class="inv-pn">${fmt(pr?.capital||0)} capital</div>
+        <div class="inv-pd">
+          Interés: ${pr?.interes||0}% · Total: ${fmt(pr?.total||0)}<br>
+          ${frecLabel}${cuotaText?' · Cuota '+cuotaText:''}${gr?' · '+gr.nombre:''}
+        </div>
+      </div>
+    </div>
+    <table class="inv-t">
+      <thead><tr><th>Concepto</th><th>Descripción</th><th style="text-align:right">Monto</th></tr></thead>
+      <tbody>
+        <tr><td><strong>${f.concepto}</strong></td><td style="font-size:12px;color:#7a8c9a">${f.notas||'—'}</td><td style="text-align:right;font-family:'JetBrains Mono',monospace">${fmt(f.monto)}</td></tr>
+        <tr style="color:#7a8c9a;font-size:12px"><td>Total del préstamo</td><td></td><td style="text-align:right;font-family:'JetBrains Mono',monospace">${fmt(pr?.total||0)}</td></tr>
+        <tr style="color:#2e7d5e;font-size:12px"><td>Total abonado</td><td></td><td style="text-align:right;font-family:'JetBrains Mono',monospace">${fmt(pagado)}</td></tr>
+        <tr class="inv-tot"><td>Saldo pendiente</td><td></td><td style="text-align:right;font-family:'JetBrains Mono',monospace;color:${sd>0?'#c94c4c':'#2e7d5e'}">${fmt(sd)}</td></tr>
+      </tbody>
+    </table>
+    ${terms?`<div style="font-size:11px;color:#7a8c9a;margin-bottom:14px;padding:10px;border:1px solid #dde4ea;border-radius:4px"><strong>Términos:</strong> ${terms}</div>`:''}
+    <div class="inv-ft">
+      <div class="inv-note">${invNote||'Gracias por su pago. Este documento es su comprobante de transacción.'}<br><span style="color:#bbb;font-size:10px">Generado el ${new Date().toLocaleDateString('es-ES',{year:'numeric',month:'long',day:'numeric'})} · FinControl</span></div>
+      <div><span class="inv-stamp ${f.estado==='pagada'?'paid':'pend'}" style="${f.estado==='pagada'?'border-color:#2e7d5e;color:#2e7d5e':'border-color:'+acColor+';color:'+acColor}">${f.estado==='pagada'?'✓ PAGADO':'⏳ PENDIENTE'}</span></div>
+    </div>
+    ${pr&&SESSION.isAdmin?`<div style="text-align:right;margin-top:14px;padding-top:10px;border-top:1px dashed #dde4ea"><button onclick="closeM('modal-ver-fac');editPrestamo('${pr.id}')" style="background:none;border:none;color:#7a8c9a;font-size:11px;cursor:pointer;text-decoration:underline">✏️ Modificar este préstamo</button></div>`:''}
+  </div>`;
+  openM('modal-ver-fac');
+  const sb=document.getElementById('btn-share');
+  if(sb)sb.style.display=navigator.share?'inline-flex':'none';
+}
+
+/* ═══ CONFIG ═══ */
+function loadConfig(){
+  const c=DB.config||{};
+  document.getElementById('cfg-nombre').value=c.nombre||'';
+  document.getElementById('cfg-dueno').value=c.dueno||'';
+  document.getElementById('cfg-tel').value=c.tel||'';
+  document.getElementById('cfg-email').value=c.email||'';
+  document.getElementById('cfg-dir').value=c.dir||'';
+  document.getElementById('cfg-rnc').value=c.rnc||'';
+  document.getElementById('cfg-invname').value=c.invname||'FinControl';
+  document.getElementById('cfg-logo').value=c.logo||'';
+  document.getElementById('cfg-color').value=c.color||'#c9a84c';
+  document.getElementById('cfg-invnote').value=c.invnote||'';
+  document.getElementById('cfg-terms').value=c.terms||'';
+  document.getElementById('cfg-dias').value=c.diasAlerta||7;
+  document.getElementById('cfg-moneda').value=c.moneda||'$';
+  document.getElementById('cfg-fecha-fmt').value=c.fechaFmt||'es-DO';
+  document.getElementById('cfg-user').value='';
+  document.getElementById('cfg-pass').value='';
+  document.getElementById('cfg-pass2').value='';
+  // populate sub-user grupo select
+  const sg=document.getElementById('su-grupo');
+  if(sg){sg.innerHTML='<option value="">— Seleccionar grupo —</option>'+DB.grupos.map(g=>`<option value="${g.id}">${g.nombre}</option>`).join('');}
+  renderSubUsers();
+}
+function saveConfig(){
+  const p1=document.getElementById('cfg-pass').value;
+  const p2=document.getElementById('cfg-pass2').value;
+  if(p1&&p1!==p2){toast('Las contraseñas no coinciden',true);return;}
+  const nu=document.getElementById('cfg-user').value.trim();
+  if(nu)CREDS.user=nu;
+  if(p1)CREDS.pass=p1;
+  DB.config={
+    nombre:document.getElementById('cfg-nombre').value,
+    dueno:document.getElementById('cfg-dueno').value,
+    tel:document.getElementById('cfg-tel').value,
+    email:document.getElementById('cfg-email').value,
+    dir:document.getElementById('cfg-dir').value,
+    rnc:document.getElementById('cfg-rnc').value,
+    invname:document.getElementById('cfg-invname').value,
+    logo:document.getElementById('cfg-logo').value,
+    color:document.getElementById('cfg-color').value,
+    invnote:document.getElementById('cfg-invnote').value,
+    terms:document.getElementById('cfg-terms').value,
+    diasAlerta:parseInt(document.getElementById('cfg-dias').value)||7,
+    moneda:document.getElementById('cfg-moneda').value||'$',
+    fechaFmt:document.getElementById('cfg-fecha-fmt').value
+  };
+  dbSave();toast('Configuración guardada ✓','ok');
+}
+
+/* ═══ SUB-USERS ═══ */
+function saveSubUser(){
+  const nombre=document.getElementById('su-nombre').value.trim();
+  const user=document.getElementById('su-user').value.trim().toLowerCase();
+  const pass=document.getElementById('su-pass').value;
+  const grupoId=document.getElementById('su-grupo').value;
+  const id=document.getElementById('su-id').value||uid();
+  const isEdit=!!document.getElementById('su-id').value;
+  if(!nombre){toast('Ingresa el nombre del usuario',true);return;}
+  if(!user){toast('Ingresa el nombre de usuario (login)',true);return;}
+  if(!isEdit&&!pass){toast('Ingresa una contraseña',true);return;}
+  if(!grupoId){toast('Asigna un grupo al usuario',true);return;}
+  // Check duplicate username (excluding self on edit)
+  const dup=(DB.subUsers||[]).find(x=>x.user===user&&x.id!==id);
+  if(dup||user===CREDS.user){toast('Ese nombre de usuario ya existe',true);return;}
+  const perms={
+    ver:document.getElementById('su-perm-ver').checked,
+    pagar:document.getElementById('su-perm-pagar').checked,
+    facturas:document.getElementById('su-perm-facturas').checked,
+    clientes:document.getElementById('su-perm-clientes').checked,
+    prestamos:document.getElementById('su-perm-prestamos').checked
+  };
+  if(!DB.subUsers)DB.subUsers=[];
+  const existing=DB.subUsers.find(x=>x.id===id);
+  const obj={id,nombre,user,pass:pass||(existing?.pass||''),grupoId,perms,activo:true,creadoEn:existing?.creadoEn||new Date().toISOString()};
+  if(existing){const i=DB.subUsers.findIndex(x=>x.id===id);DB.subUsers[i]=obj;}
+  else DB.subUsers.push(obj);
+  dbSave();
+  cancelSubUser();
+  renderSubUsers();
+  toast(isEdit?'Usuario actualizado ✓':'Usuario creado ✓','ok');
+}
+function editSubUser(id){
+  const su=DB.subUsers.find(x=>x.id===id);if(!su)return;
+  document.getElementById('su-id').value=su.id;
+  document.getElementById('su-nombre').value=su.nombre||'';
+  document.getElementById('su-user').value=su.user;
+  document.getElementById('su-pass').value='';
+  document.getElementById('su-grupo').value=su.grupoId||'';
+  document.getElementById('su-perm-ver').checked=su.perms?.ver!==false;
+  document.getElementById('su-perm-pagar').checked=su.perms?.pagar!==false;
+  document.getElementById('su-perm-facturas').checked=!!su.perms?.facturas;
+  document.getElementById('su-perm-clientes').checked=!!su.perms?.clientes;
+  document.getElementById('su-perm-prestamos').checked=!!su.perms?.prestamos;
+  document.getElementById('su-form-title').textContent='✏️ Editar usuario: '+su.nombre;
+  document.getElementById('su-cancel-btn').style.display='inline-flex';
+  const ph=document.getElementById('su-pass');if(ph)ph.placeholder='Dejar vacío para no cambiar';
+  document.getElementById('su-nombre').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function cancelSubUser(){
+  ['su-id','su-nombre','su-user','su-pass'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('su-grupo').value='';
+  document.getElementById('su-perm-ver').checked=true;
+  document.getElementById('su-perm-pagar').checked=true;
+  document.getElementById('su-perm-facturas').checked=false;
+  document.getElementById('su-perm-clientes').checked=false;
+  document.getElementById('su-perm-prestamos').checked=false;
+  document.getElementById('su-form-title').textContent='➕ Crear usuario dependiente';
+  document.getElementById('su-cancel-btn').style.display='none';
+  const ph=document.getElementById('su-pass');if(ph)ph.placeholder='Contraseña segura';
+}
+function toggleSubUser(id){
+  const su=DB.subUsers.find(x=>x.id===id);if(!su)return;
+  su.activo=!su.activo;dbSave();renderSubUsers();
+  toast(su.activo?'Usuario activado ✓':'Usuario desactivado');
+}
+function delSubUser(id){
+  const su=DB.subUsers.find(x=>x.id===id);
+  con2('Eliminar usuario',`¿Eliminar al usuario "${su?.nombre}"?`,()=>{
+    DB.subUsers=DB.subUsers.filter(x=>x.id!==id);dbSave();renderSubUsers();toast('Usuario eliminado.');
+  });
+}
+function renderSubUsers(){
+  const el=document.getElementById('su-list');if(!el)return;
+  const list=DB.subUsers||[];
+  if(!list.length){
+    el.innerHTML=`<div class="empty" style="padding:32px 16px"><div class="empty-ic">👤</div><div class="empty-t" style="font-size:16px">Sin usuarios dependientes</div><div class="empty-s">Crea el primero con el formulario</div></div>`;
+    return;
+  }
+  el.innerHTML=list.map(su=>{
+    const gr=DB.grupos.find(g=>g.id===su.grupoId);
+    const permsLabels=[];
+    if(su.perms?.ver)permsLabels.push('Ver');
+    if(su.perms?.pagar)permsLabels.push('Pagar');
+    if(su.perms?.facturas)permsLabels.push('Facturas');
+    if(su.perms?.clientes)permsLabels.push('Clientes');
+    if(su.perms?.prestamos)permsLabels.push('Préstamos');
+    return`<div class="mc" style="margin-bottom:10px">
+      <div class="mc-h">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:50%;background:${su.activo?'var(--gold-l)':'var(--rule)'};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:${su.activo?'var(--gold)':'var(--ink3)'};flex-shrink:0">${ini(su.nombre||su.user)}</div>
+          <div>
+            <div style="font-weight:700;font-size:14px">${su.nombre||su.user}</div>
+            <div style="font-size:11px;color:var(--ink3)">@${su.user} ${su.activo?'':'· <span style="color:var(--red)">Inactivo</span>'}</div>
+          </div>
+        </div>
+        <span class="badge ${su.activo?'ba':'bov'}">${su.activo?'activo':'inactivo'}</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <span style="background:var(--pur-bg);color:var(--pur);padding:2px 9px;border-radius:12px;font-size:11px;font-weight:600">📍 ${gr?gr.nombre:'Sin grupo'}</span>
+        ${permsLabels.map(l=>`<span style="background:var(--bg2);color:var(--ink2);padding:2px 8px;border-radius:12px;font-size:10px;font-weight:600">${l}</span>`).join('')}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn bo b-sm" onclick="editSubUser('${su.id}')">✏️ Editar</button>
+        <button class="btn b-sm ${su.activo?'bw':'bs'}" onclick="toggleSubUser('${su.id}')">${su.activo?'🚫 Desactivar':'✅ Activar'}</button>
+        <button class="btn bd b-sm" onclick="delSubUser('${su.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══ ALERTAS / TAB SWITCHING ═══ */
+function switchTab(tabId,page){
+  const parent=document.getElementById('page-'+page);
+  parent.querySelectorAll('.tab-panel').forEach(p=>p.style.display='none');
+  parent.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(tabId).style.display='block';
+  // find which tab button activated this
+  const allTabs=[...parent.querySelectorAll('.tab')];
+  const idx=allTabs.findIndex(b=>{const oc=b.getAttribute('onclick')||'';return oc.includes("'"+tabId+"'");});
+  if(idx>=0)allTabs[idx].classList.add('active');
+  // reload sub-user list when users tab opened
+  if(tabId==='cfg-tab-usuarios'){
+    const sg=document.getElementById('su-grupo');
+    if(sg){sg.innerHTML='<option value="">— Seleccionar grupo —</option>'+DB.grupos.map(g=>`<option value="${g.id}">${g.nombre}</option>`).join('');}
+    renderSubUsers();
+  }
+}
+function updateAlertBadge(){
+  const hoy=today();
+  const dias=parseInt(cfg('diasAlerta',7));
+  let count=0;
+  DB.prestamos.forEach(p=>{
+    if(p.estado==='pagado')return;
+    const sd=saldoDe(p);if(sd<=0)return;
+    const ven=p.fechaVen;
+    if(!ven)return;
+    if(ven<hoy){count++;return;}
+    const dif=Math.round((new Date(ven)-new Date(hoy))/(1000*60*60*24));
+    if(dif<=dias)count++;
+  });
+  const b=document.getElementById('badge-alerta');
+  b.style.display=count?'inline-block':'none';b.textContent=count;
+}
+function renderAlertas(){
+  const hoy=today();const dias=parseInt(cfg('diasAlerta',7));
+  const venc=[],prox=[],pend=[];
+  DB.prestamos.filter(p=>p.estado!=='pagado').forEach(p=>{
+    const cl=DB.clientes.find(c=>c.id===p.clienteId);const sd=saldoDe(p);if(sd<=0)return;
+    const cuotas=generarCronograma(p);
+    cuotas.forEach(c=>{
+      const est=cuotaEstado(c,DB.pagos,p.id);
+      const card={p,cl,sd,cuota:c,est};
+      if(est==='vencida')venc.push(card);
+      else if(est==='proxima')prox.push(card);
+      else if(est==='pendiente')pend.push(card);
+    });
+  });
+  const total=venc.length+prox.length;
+  document.getElementById('alertas-sub').textContent=`${venc.length} vencidos · ${prox.length} próximos a vencer · ${pend.length} pendientes activos`;
+  const mkCard=(card,tipo)=>{
+    const {p,cl,cuota}=card;
+    const gr=DB.grupos.find(g=>g.id===p.grupoId);
+    const bordClass=tipo==='venc'?'ac-red':tipo==='prox'?'ac-ora':'ac-grn';
+    const dif=cuota.fecha?Math.round((new Date(cuota.fecha)-new Date(hoy))/(1000*60*60*24)):null;
+    const difTxt=dif===null?'':(dif<0?`Venció hace ${Math.abs(dif)} día${Math.abs(dif)!==1?'s':''}`:`Vence en ${dif} día${dif!==1?'s':''}`);
+    return`<div class="alert-card ${bordClass}">
+      <div class="ac-top">
+        <div><div class="ac-name">${cl?.nombre||'N/A'}</div><div style="font-size:11px;color:var(--ink3)">${gr?gr.nombre:''} ${cl?.telefono?'· 📞 '+cl.telefono:''}</div></div>
+        <div class="ac-cuota" style="color:${tipo==='venc'?'var(--red)':tipo==='prox'?'var(--ora)':'var(--grn)'}">${fmt(cuota.monto)}</div>
+      </div>
+      <div class="ac-info">
+        Cuota #${cuota.num} de ${p.numCuotas} · Fecha: <strong>${cuota.fecha}</strong><br>
+        ${difTxt?`<strong style="color:${tipo==='venc'?'var(--red)':tipo==='prox'?'var(--ora)':'var(--ink3)'}">${difTxt}</strong><br>`:''}
+        Saldo total: ${fmt(saldoDe(p))} · Tipo: ${FREC_LABEL[p.frecuencia]}
+      </div>
+      <div class="ac-footer">
+        <button class="btn bs b-sm" onclick="pagarCuota('${p.id}',${cuota.monto},'${cuota.fecha}')">💳 Pagar esta cuota</button>
+        <button class="btn bo b-sm" onclick="verCronograma('${p.id}')">📅 Cronograma</button>
+        <button class="btn bo b-sm" onclick="editPrestamo('${p.id}')">✏️</button>
+      </div>
+    </div>`;
+  };
+  document.getElementById('alerta-venc-grid').innerHTML=venc.length?venc.map(c=>mkCard(c,'venc')).join(''):`<div class="empty"><div class="empty-ic">✅</div><div class="empty-t">Sin cuotas vencidas</div></div>`;
+  document.getElementById('alerta-prox-grid').innerHTML=prox.length?prox.map(c=>mkCard(c,'prox')).join(''):`<div class="empty"><div class="empty-ic">🟡</div><div class="empty-t">Sin pagos próximos a vencer</div></div>`;
+  document.getElementById('alerta-pend-grid').innerHTML=pend.length?pend.map(c=>mkCard(c,'pend')).join(''):`<div class="empty"><div class="empty-ic">✅</div><div class="empty-t">Sin pendientes activos</div></div>`;
+}
+
+/* ═══ RENDER DASHBOARD ═══ */
+function renderDashboard(){
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const totCap=DB.prestamos.reduce((a,p)=>a+p.capital,0);
+  const totCobrar=DB.prestamos.reduce((a,p)=>a+saldoDe(p),0);
+  const totPag=DB.pagos.reduce((a,p)=>a+p.monto,0);
+  const ganancia=DB.prestamos.reduce((a,p)=>a+(p.total-p.capital),0);
+  const activos=DB.prestamos.filter(p=>p.estado==='activo').length;
+  const vencidos=DB.prestamos.filter(p=>p.estado==='vencido').length;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="sc cg"><div class="sc-ic">💰</div><div class="sc-lbl">Capital</div><div class="sc-val">${fmt(totCap)}</div><div class="sc-sub">${DB.prestamos.length} préstamos</div></div>
+    <div class="sc cr"><div class="sc-ic">⏳</div><div class="sc-lbl">Por cobrar</div><div class="sc-val">${fmt(totCobrar)}</div><div class="sc-sub">${activos} activos</div></div>
+    <div class="sc cv"><div class="sc-ic">✅</div><div class="sc-lbl">Cobrado</div><div class="sc-val">${fmt(totPag)}</div><div class="sc-sub">${DB.pagos.length} pagos</div></div>
+    <div class="sc cb"><div class="sc-ic">📈</div><div class="sc-lbl">Ganancia</div><div class="sc-val">${fmt(ganancia)}</div><div class="sc-sub">en intereses</div></div>
+    <div class="sc cp"><div class="sc-ic">👥</div><div class="sc-lbl">Clientes/Grupos</div><div class="sc-val">${DB.clientes.length}/${DB.grupos.length}</div><div class="sc-sub">registrados</div></div>
+    <div class="sc co"><div class="sc-ic">⚠️</div><div class="sc-lbl">Vencidos</div><div class="sc-val" style="color:var(--red)">${vencidos}</div><div class="sc-sub"><a href="#" onclick="nav('alertas');return false" style="color:var(--ora)">ver alertas →</a></div></div>
+  `;
+  const rp=[...DB.prestamos].sort((a,b)=>b.creadoEn.localeCompare(a.creadoEn)).slice(0,6);
+  document.getElementById('db-pt').innerHTML=rp.length?rp.map(p=>{const cl=DB.clientes.find(c=>c.id===p.clienteId);const sd=saldoDe(p);const bc={'activo':'ba','pagado':'bp2','vencido':'bov'}[p.estado]||'bpn';return`<tr onclick="nav('prestamos')" style="cursor:pointer"><td><strong>${cl?cl.nombre:'N/A'}</strong></td><td class="mono">${fmt(p.capital)}</td><td class="mono" style="color:${sd>0?'var(--red)':'var(--grn)'}">${fmt(sd)}</td><td><span class="badge ${bc}">${p.estado}</span></td></tr>`;}).join(''):`<tr><td colspan="4"><div class="empty"><div class="empty-ic">📋</div><div class="empty-s">Sin préstamos</div></div></td></tr>`;
+  const rpg=[...DB.pagos].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,6);
+  document.getElementById('db-pg').innerHTML=rpg.length?rpg.map(p=>{const pr=DB.prestamos.find(x=>x.id===p.prestamoId);const cl=pr?DB.clientes.find(c=>c.id===pr.clienteId):null;const mi={efectivo:'💵',transferencia:'🏦',cheque:'📝',otro:'💳'}[p.metodo]||'';return`<tr><td>${cl?cl.nombre:'N/A'}</td><td class="mono" style="color:var(--grn)"><strong>${fmt(p.monto)}</strong></td><td class="mono">${p.fecha}</td><td>${mi} ${p.metodo}</td></tr>`;}).join(''):`<tr><td colspan="4"><div class="empty"><div class="empty-ic">💳</div><div class="empty-s">Sin pagos</div></div></td></tr>`;
+}
+
+/* ═══ RENDER PRÉSTAMOS ═══ */
+function renderPrestamos(){
+  const q=(document.getElementById('sq1').value||'').toLowerCase();
+  const est=document.getElementById('fe1').value;
+  const grp=document.getElementById('fg1').value;
+  const fg=document.getElementById('fg1');const fv=fg.value;
+  fg.innerHTML='<option value="">Todos los grupos</option>'+DB.grupos.map(g=>`<option value="${g.id}">${g.nombre}</option>`).join('');fg.value=fv;
+  const fg2=document.getElementById('fg2');const fv2=fg2?fg2.value:'';
+  if(fg2){fg2.innerHTML='<option value="">Todos los grupos</option>'+DB.grupos.map(g=>`<option value="${g.id}">${g.nombre}</option>`).join('');fg2.value=fv2;}
+  const rows=DB.prestamos.filter(p=>{const cl=DB.clientes.find(c=>c.id===p.clienteId);const n=(cl?.nombre||'').toLowerCase();if(q&&!n.includes(q))return false;if(est&&p.estado!==est)return false;if(grp&&p.grupoId!==grp)return false;// sub-user group filter
+if(!SESSION.isAdmin&&SESSION.grupoId&&p.grupoId!==SESSION.grupoId)return false;return true;}).sort((a,b)=>b.creadoEn.localeCompare(a.creadoEn));
+  document.getElementById('pr-count').textContent=`${rows.length} de ${DB.prestamos.length} préstamos`;
+  const bc=s=>({'activo':'ba','pagado':'bp2','vencido':'bov'}[s]||'bpn');
+  document.getElementById('pr-tbody').innerHTML=rows.length?rows.map((p,i)=>{
+    const cl=DB.clientes.find(c=>c.id===p.clienteId);const gr=DB.grupos.find(g=>g.id===p.grupoId);
+    const pag=pagadoDe(p.id);const sd=saldoDe(p);const pct=Math.min(100,Math.round(pag/p.total*100));
+    const hoy=today();const venRed=p.fechaVen&&p.fechaVen<hoy&&p.estado!=='pagado';
+    return`<tr>
+      <td class="mono" style="color:var(--ink3)">${i+1}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:50%;background:var(--gold-l);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gold);flex-shrink:0">${ini(cl?.nombre||'?')}</div><strong>${cl?cl.nombre:'—'}</strong></div></td>
+      <td>${gr?`<span class="badge bpu">${gr.nombre}</span>`:'—'}</td>
+      <td class="mono">${fmt(p.capital)}</td>
+      <td class="mono">${p.interes}%</td>
+      <td class="mono"><strong>${fmt(p.total)}</strong></td>
+      <td class="mono" style="color:var(--grn)">${fmt(pag)}</td>
+      <td class="mono" style="color:${sd>0?'var(--red)':'var(--grn)'}"><strong>${fmt(sd)}</strong></td>
+      <td style="min-width:100px"><div class="pw"><div class="pb ${pc(pct)}" style="width:${pct}%"></div></div><div style="font-size:10px;color:var(--ink3);margin-top:2px">${pct}%</div></td>
+      <td><span class="badge bpu" style="font-size:9px">${FREC_LABEL[p.frecuencia]||'—'}</span></td>
+      <td class="mono">${p.tipo==='cuotas'?fmt(p.cuota):'—'}</td>
+      <td class="mono" style="font-size:11px">${p.fechaIni||'—'}</td>
+      <td class="mono" style="font-size:11px;color:${venRed?'var(--red)':'var(--ink3)'}">${p.fechaVen||'—'}</td>
+      <td><span class="badge ${bc(p.estado)}">${p.estado}</span></td>
+      <td><div class="tda">
+        <button class="btn bs b-sm b-ic" onclick="regPagoPrestamo('${p.id}')" title="Pagar">💳</button>
+        <button class="btn bo b-sm b-ic" onclick="verCronograma('${p.id}')" title="Cronograma">📅</button>
+        <button class="btn bo b-sm b-ic" onclick="genFacPrestamo('${p.id}')" title="Factura">🧾</button>
+        <button class="btn bo b-sm b-ic" onclick="editPrestamo('${p.id}')" title="Editar">✏️</button>
+        <button class="btn bd b-sm b-ic" onclick="delPrestamo('${p.id}')" title="Eliminar">🗑</button>
+      </div></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="15"><div class="empty"><div class="empty-ic">📋</div><div class="empty-t">Sin préstamos</div><div class="empty-s">Crea tu primer préstamo</div><button class="btn bp" onclick="openM('modal-prestamo')">+ Nuevo préstamo</button></div></td></tr>`;
+  document.getElementById('pr-mlist').innerHTML=rows.length?rows.map(p=>{
+    const cl=DB.clientes.find(c=>c.id===p.clienteId);const gr=DB.grupos.find(g=>g.id===p.grupoId);
+    const pag=pagadoDe(p.id);const sd=saldoDe(p);const pct=Math.min(100,Math.round(pag/p.total*100));
+    return`<div class="mc">
+      <div class="mc-h"><div><div class="mc-n">${cl?cl.nombre:'Sin cliente'}</div><div class="mc-s">${gr?gr.nombre:'Sin grupo'} · ${FREC_LABEL[p.frecuencia]||''} · ${p.fechaIni||''}</div></div><span class="badge ${bc(p.estado)}">${p.estado}</span></div>
+      <div style="margin-bottom:10px"><div class="pw"><div class="pb ${pc(pct)}" style="width:${pct}%"></div></div><div style="font-size:10px;color:var(--ink3);margin-top:2px">${pct}% pagado</div></div>
+      <div class="mc-g">
+        <div><div class="mc-fl">Capital</div><div class="mc-fv mono">${fmt(p.capital)}</div></div>
+        <div><div class="mc-fl">Cuota</div><div class="mc-fv">${p.tipo==='cuotas'?fmt(p.cuota):'Único'}</div></div>
+        <div><div class="mc-fl">Pagado</div><div class="mc-fv mono" style="color:var(--grn)">${fmt(pag)}</div></div>
+        <div><div class="mc-fl">Saldo</div><div class="mc-fv mono" style="color:${sd>0?'var(--red)':'var(--grn)'}">${fmt(sd)}</div></div>
+      </div>
+      <div class="mc-act">
+        <button class="btn bs b-sm" onclick="regPagoPrestamo('${p.id}')">💳 Pagar</button>
+        <button class="btn bo b-sm" onclick="verCronograma('${p.id}')">📅 Cronograma</button>
+        <button class="btn bo b-sm" onclick="editPrestamo('${p.id}')">✏️</button>
+        <button class="btn bd b-sm" onclick="delPrestamo('${p.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join(''):`<div class="empty"><div class="empty-ic">📋</div><div class="empty-t">Sin préstamos</div></div>`;
+}
+
+/* ═══ RENDER PAGOS ═══ */
+function renderPagos(){
+  const q=(document.getElementById('sq2').value||'').toLowerCase();
+  const met=document.getElementById('fe2').value;
+  const rows=DB.pagos.filter(p=>{
+    const pr=DB.prestamos.find(x=>x.id===p.prestamoId);const cl=pr?DB.clientes.find(c=>c.id===pr.clienteId):null;
+    const n=(cl?.nombre||'').toLowerCase();if(q&&!n.includes(q)&&!(p.ref||'').toLowerCase().includes(q))return false;
+    if(met&&p.metodo!==met)return false;return true;
+  }).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  document.getElementById('pg-count').textContent=`${rows.length} pago${rows.length!==1?'s':''}`;
+  const mi={efectivo:'💵',transferencia:'🏦',cheque:'📝',otro:'💳'};
+  document.getElementById('pg-tbody').innerHTML=rows.length?rows.map((p,i)=>{
+    const pr=DB.prestamos.find(x=>x.id===p.prestamoId);const cl=pr?DB.clientes.find(c=>c.id===pr.clienteId):null;
+    return`<tr><td class="mono" style="color:var(--ink3)">${i+1}</td><td><strong>${cl?cl.nombre:'N/A'}</strong></td><td class="mono" style="font-size:11px;color:var(--ink3)">…${p.prestamoId.slice(-5)}</td><td class="mono" style="color:var(--grn)"><strong>${fmt(p.monto)}</strong></td><td class="mono">${p.fecha}</td><td>${(mi[p.metodo]||'')} ${p.metodo}</td><td style="font-size:12px;color:var(--ink3)">${p.ref||'—'}</td><td style="font-size:12px;color:var(--ink3);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.nota||'—'}</td><td><div class="tda"><button class="btn bo b-sm b-ic" onclick="editPago('${p.id}')">✏️</button><button class="btn bd b-sm b-ic" onclick="delPago('${p.id}')">🗑</button></div></td></tr>`;
+  }).join(''):`<tr><td colspan="9"><div class="empty"><div class="empty-ic">💳</div><div class="empty-t">Sin pagos</div><button class="btn bp" onclick="openM('modal-pago')">+ Registrar</button></div></td></tr>`;
+  document.getElementById('pg-mlist').innerHTML=rows.length?rows.map(p=>{
+    const pr=DB.prestamos.find(x=>x.id===p.prestamoId);const cl=pr?DB.clientes.find(c=>c.id===pr.clienteId):null;
+    return`<div class="mc"><div class="mc-h"><div><div class="mc-n">${fmt(p.monto)}</div><div class="mc-s">${cl?cl.nombre:'N/A'} · ${p.fecha}</div></div><span style="font-size:20px">${mi[p.metodo]||'💳'}</span></div><div class="mc-g"><div><div class="mc-fl">Método</div><div class="mc-fv">${p.metodo}</div></div><div><div class="mc-fl">Referencia</div><div class="mc-fv">${p.ref||'—'}</div></div></div><div class="mc-act"><button class="btn bo b-sm" onclick="editPago('${p.id}')">✏️ Editar</button><button class="btn bd b-sm" onclick="delPago('${p.id}')">🗑</button></div></div>`;
+  }).join(''):`<div class="empty"><div class="empty-ic">💳</div><div class="empty-t">Sin pagos</div></div>`;
+}
+
+/* ═══ RENDER FACTURAS ═══ */
+function renderFacturas(){
+  const q=(document.getElementById('sq3').value||'').toLowerCase();
+  const est=document.getElementById('fe3').value;
+  const rows=DB.facturas.filter(f=>{if(q&&!f.clienteNombre.toLowerCase().includes(q)&&!f.numero.toLowerCase().includes(q))return false;if(est&&f.estado!==est)return false;return true;}).sort((a,b)=>b.creadoEn.localeCompare(a.creadoEn));
+  document.getElementById('fac-count').textContent=`${rows.length} factura${rows.length!==1?'s':''}`;
+  document.getElementById('fac-tbody').innerHTML=rows.length?rows.map(f=>{
+    const bc=f.estado==='pagada'?'bp2':'bpn';
+    return`<tr><td class="mono"><strong>${f.numero}</strong></td><td>${f.clienteNombre}</td><td style="font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.concepto}</td><td class="mono"><strong>${fmt(f.monto)}</strong></td><td class="mono">${f.fecha}</td><td><span class="badge ${bc}">${f.estado}</span></td><td><div class="tda"><button class="btn bs b-sm" onclick="verFactura('${f.id}')">👁 Ver</button>${f.estado==='pendiente'?`<button class="btn bo b-sm" onclick="editFacEstado('${f.id}','pagada')">✓</button>`:''}<button class="btn bd b-sm b-ic" onclick="delFactura('${f.id}')">🗑</button></div></td></tr>`;
+  }).join(''):`<tr><td colspan="7"><div class="empty"><div class="empty-ic">🧾</div><div class="empty-t">Sin facturas</div><button class="btn bp" onclick="openM('modal-factura')">+ Generar</button></div></td></tr>`;
+  document.getElementById('fac-mlist').innerHTML=rows.length?rows.map(f=>{
+    const bc=f.estado==='pagada'?'bp2':'bpn';
+    return`<div class="mc"><div class="mc-h"><div><div class="mc-n">${f.numero}</div><div class="mc-s">${f.clienteNombre} · ${f.fecha}</div></div><span class="badge ${bc}">${f.estado}</span></div><div class="mc-g"><div><div class="mc-fl">Monto</div><div class="mc-fv mono">${fmt(f.monto)}</div></div><div><div class="mc-fl">Concepto</div><div class="mc-fv" style="font-size:12px">${f.concepto}</div></div></div><div class="mc-act"><button class="btn bs b-sm" onclick="verFactura('${f.id}')">👁 Ver</button>${f.estado==='pendiente'?`<button class="btn bo b-sm" onclick="editFacEstado('${f.id}','pagada')">✓ Cobrada</button>`:''}<button class="btn bd b-sm" onclick="delFactura('${f.id}')">🗑</button></div></div>`;
+  }).join(''):`<div class="empty"><div class="empty-ic">🧾</div><div class="empty-t">Sin facturas</div></div>`;
+}
+
+/* ═══ RENDER GRUPOS ═══ */
+function renderGrupos(){
+  document.getElementById('gp-count').textContent=`${DB.grupos.length} grupo${DB.grupos.length!==1?'s':''}`;
+  const grid=document.getElementById('gp-grid');
+  if(!DB.grupos.length){grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="empty-ic">👥</div><div class="empty-t">Sin grupos</div><div class="empty-s">Organiza tus clientes en grupos</div><button class="btn bp" onclick="openM('modal-grupo')">+ Nuevo grupo</button></div>`;return;}
+  grid.innerHTML=DB.grupos.map(g=>{
+    const col=COLMAP[g.color||'gold']||COLMAP.gold;
+    const mbs=DB.clientes.filter(c=>c.grupoId===g.id);
+    const prs=DB.prestamos.filter(p=>p.grupoId===g.id);
+    const totSd=prs.reduce((a,p)=>a+saldoDe(p),0);
+    const rep=mbs.find(c=>c.rol==='representante');
+    const rn=g.representante||rep?.nombre||'Sin representante';
+    return`<div class="gcrd"><div class="gcrd-top" style="background:${col}18;border-top:4px solid ${col}">
+      <div class="gcrd-acts"><button class="btn bo b-sm b-ic" onclick="editGrupo('${g.id}')" style="background:var(--white)">✏️</button><button class="btn bd b-sm b-ic" onclick="delGrupo('${g.id}')" style="background:var(--white)">🗑</button></div>
+      <div class="gcrd-name" style="color:${col}">${g.nombre}</div>
+      <div class="gcrd-zone">${g.zona?'📍 '+g.zona:''}</div>
+    </div>
+    <div class="gcrd-body">
+      <div class="gcrd-rep"><div class="gcrd-av" style="background:${col}20;color:${col}">${ini(rn)}</div><div><div class="gcrd-rn">Rep: ${rn}</div><div class="gcrd-rt">${g.telefono||rep?.telefono||'Sin teléfono'}</div></div></div>
+      ${g.descripcion?`<div style="font-size:12px;color:var(--ink3);margin-bottom:10px">${g.descripcion}</div>`:''}
+      <div class="gcrd-stats"><div class="gst"><div class="gst-l">Miembros</div><div class="gst-v">${mbs.length}</div></div><div class="gst"><div class="gst-l">Préstamos</div><div class="gst-v">${prs.length}</div></div><div class="gst"><div class="gst-l">Saldo</div><div class="gst-v" style="font-size:14px;color:${totSd>0?'var(--red)':'var(--grn)'}">${fmt(totSd)}</div></div></div>
+    </div></div>`;
+  }).join('');
+}
+
+/* ═══ RENDER CLIENTES ═══ */
+function renderClientes(){
+  const fg=document.getElementById('fg2');const fv=fg?fg.value:'';
+  if(fg){fg.innerHTML='<option value="">Todos los grupos</option>'+DB.grupos.map(g=>`<option value="${g.id}">${g.nombre}</option>`).join('');fg.value=fv;}
+  const q=(document.getElementById('sq4').value||'').toLowerCase();
+  const grp=document.getElementById('fg2')?.value||'';
+  const rows=DB.clientes.filter(c=>{if(q&&!c.nombre.toLowerCase().includes(q)&&!(c.cedula||'').toLowerCase().includes(q)&&!(c.telefono||'').includes(q))return false;if(grp&&c.grupoId!==grp)return false;// sub-user filter
+if(!SESSION.isAdmin&&SESSION.grupoId&&c.grupoId!==SESSION.grupoId)return false;return true;}).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  document.getElementById('cl-count').textContent=`${rows.length} cliente${rows.length!==1?'s':''}`;
+  document.getElementById('cl-tbody').innerHTML=rows.length?rows.map(c=>{
+    const gr=DB.grupos.find(g=>g.id===c.grupoId);const prs=DB.prestamos.filter(p=>p.clienteId===c.id);const sd=prs.reduce((a,p)=>a+saldoDe(p),0);
+    return`<tr><td><div style="display:flex;align-items:center;gap:8px"><div style="width:30px;height:30px;border-radius:50%;background:var(--gold-l);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gold);flex-shrink:0">${ini(c.nombre)}</div><strong>${c.nombre}</strong></div></td><td class="mono" style="font-size:12px">${c.cedula||'—'}</td><td>${c.telefono||'—'}</td><td>${gr?`<span class="badge bpu">${gr.nombre}</span>`:'—'}</td><td style="font-size:12px">${c.rol==='representante'?'⭐ Rep.':'👤 Miembro'}</td><td class="mono">${prs.length}</td><td class="mono" style="color:${sd>0?'var(--red)':'var(--grn)'}"><strong>${fmt(sd)}</strong></td><td><div class="tda"><button class="btn bo b-sm b-ic" onclick="editCliente('${c.id}')">✏️</button><button class="btn bd b-sm b-ic" onclick="delCliente('${c.id}')">🗑</button></div></td></tr>`;
+  }).join(''):`<tr><td colspan="8"><div class="empty"><div class="empty-ic">👤</div><div class="empty-t">Sin clientes</div><button class="btn bp" onclick="openM('modal-cliente')">+ Nuevo</button></div></td></tr>`;
+  document.getElementById('cl-mlist').innerHTML=rows.length?rows.map(c=>{
+    const gr=DB.grupos.find(g=>g.id===c.grupoId);const prs=DB.prestamos.filter(p=>p.clienteId===c.id).length;const sd=DB.prestamos.filter(p=>p.clienteId===c.id).reduce((a,p)=>a+saldoDe(p),0);
+    return`<div class="mc"><div class="mc-h"><div style="display:flex;gap:10px;align-items:center"><div style="width:36px;height:36px;border-radius:50%;background:var(--gold-l);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--gold)">${ini(c.nombre)}</div><div><div class="mc-n">${c.nombre}</div><div class="mc-s">${c.cedula||''} ${gr?'· '+gr.nombre:''}</div></div></div></div><div class="mc-g"><div><div class="mc-fl">Teléfono</div><div class="mc-fv">${c.telefono||'—'}</div></div><div><div class="mc-fl">Saldo</div><div class="mc-fv mono" style="color:${sd>0?'var(--red)':'var(--grn)'}">${fmt(sd)}</div></div><div><div class="mc-fl">Préstamos</div><div class="mc-fv">${prs}</div></div><div><div class="mc-fl">Rol</div><div class="mc-fv">${c.rol==='representante'?'⭐ Rep.':'👤 Miembro'}</div></div></div><div class="mc-act"><button class="btn bo b-sm" onclick="editCliente('${c.id}')">✏️ Editar</button><button class="btn bd b-sm" onclick="delCliente('${c.id}')">🗑</button></div></div>`;
+  }).join(''):`<div class="empty"><div class="empty-ic">👤</div><div class="empty-t">Sin clientes</div></div>`;
+}
+
+/* ═══ EXPORT / IMPORT (Backup JSON) ═══ */
+function exportData(){
+  // Export current DB as JSON backup
+  const backup={...DB,creds:CREDS,_exportado:new Date().toISOString(),_version:'fc_v3'};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`fincontrol_backup_${today()}.json`;
+  a.click();URL.revokeObjectURL(a.href);
+  toast('Backup descargado ✓','ok');
+}
+function importData(){document.getElementById('imp-file').click();}
+function doImport(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(!d.prestamos||!d.clientes)throw new Error('Formato inválido');
+      con2('Importar backup','¿Restaurar este backup? Se reemplazarán TODOS los datos actuales en el servidor.',async()=>{
+        DB=d;
+        if(d.creds)CREDS=d.creds;
+        // Save to server
+        const indicator=document.getElementById('save-indicator');
+        if(indicator){indicator.textContent='⬆️ Subiendo backup…';indicator.style.color='var(--ora)';}
+        const payload={...DB,creds:CREDS};
+        const res=await apiCall('/datos.php','POST',payload);
+        if(res?.ok){
+          if(indicator){indicator.textContent='✅ Backup restaurado';indicator.style.color='var(--grn)';setTimeout(()=>{indicator.textContent='';},4000);}
+          renderDashboard();updateAlertBadge();nav('dashboard');
+          toast('Backup restaurado en el servidor ✓','ok');
+        } else {
+          toast('Error al subir el backup al servidor',true);
+        }
+      });
+    }catch(err){toast('Archivo inválido o corrupto',true);}
+  };
+  r.readAsText(f);e.target.value='';
+}
+
+/* ═══ TOAST ═══ */
+function toast(msg,type=''){
+  const el=document.createElement('div');el.className='toast'+(type===true?' err':type==='ok'?' ok':'');el.textContent=msg;
+  document.getElementById('twrap').appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),400);},3200);
+}
+
+/* ═══ INVOICE PRINT / SHARE / DOWNLOAD ═══ */
+let _lastInvId=null;
+
+function printInv(){
+  // Open invoice in new window for clean print
+  const content=document.getElementById('inv-render').innerHTML;
+  const w=window.open('','_blank','width=800,height=700');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Factura</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:#fff;padding:0}
+    .inv{background:#fff;padding:48px;color:#0f1923;font-family:'Inter',sans-serif;max-width:760px;margin:0 auto}
+    .inv-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid #0f1923}
+    .inv-brand{font-family:'DM Serif Display',serif;font-size:28px;color:#0f1923}
+    .inv-brand em{color:#c9a84c;font-style:normal}
+    .inv-brand-s{font-size:11px;color:#7a8c9a;margin-top:2px}
+    .inv-num{text-align:right}
+    .inv-num strong{font-family:'JetBrains Mono',monospace;font-size:22px;display:block;color:#0f1923}
+    .inv-num span{font-size:11px;color:#7a8c9a}
+    .inv-pts{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px}
+    .inv-pl{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7a8c9a;margin-bottom:5px}
+    .inv-pn{font-size:15px;font-weight:700;color:#0f1923}
+    .inv-pd{font-size:12px;color:#3a4a58;line-height:1.8;margin-top:2px}
+    .inv-t{width:100%;border-collapse:collapse;margin-bottom:24px}
+    .inv-t th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:8px 0;border-bottom:1.5px solid #0f1923;text-align:left;color:#3a4a58}
+    .inv-t td{padding:10px 0;border-bottom:1px solid #dde4ea;font-size:13px;color:#0f1923}
+    .inv-t tr.inv-tot td{font-weight:700;font-size:14px;border-top:2px solid #0f1923;border-bottom:none;padding-top:12px}
+    .inv-ft{display:flex;justify-content:space-between;align-items:flex-end;padding-top:18px;border-top:1px solid #dde4ea;margin-top:4px}
+    .inv-note{font-size:11px;color:#7a8c9a;max-width:380px;line-height:1.6}
+    .inv-stamp{border:3px solid;padding:5px 16px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transform:rotate(-8deg);display:inline-block}
+    .inv-stamp.paid{border-color:#2e7d5e;color:#2e7d5e}
+    .inv-stamp.pend{border-color:#c9a84c;color:#c9a84c}
+    .inv-custom-logo{max-height:60px;max-width:200px;object-fit:contain;margin-bottom:4px}
+    @media print{body{padding:0}}
+  </style></head><body>${content}
+  <script>window.onload=function(){window.print();}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+async function shareInv(){
+  if(!_lastInvId){toast('Abre una factura primero',true);return;}
+  const f=DB.facturas.find(x=>x.id===_lastInvId);
+  if(!f)return;
+  const content=document.getElementById('inv-render').innerHTML;
+  const text=`Factura ${f.numero}\nCliente: ${f.clienteNombre}\nMonto: ${fmt(f.monto)}\nFecha: ${f.fecha}\nConcepto: ${f.concepto}\nEstado: ${f.estado.toUpperCase()}`;
+  try{
+    if(navigator.share){
+      await navigator.share({title:`Factura ${f.numero}`,text});
+      toast('Factura compartida ✓');
+    } else {
+      await navigator.clipboard.writeText(text);
+      toast('Datos copiados al portapapeles ✓');
+    }
+  }catch(e){toast('No se pudo compartir',true);}
+}
+
+function downloadInvPDF(){
+  // Fallback: open print dialog in new window (browser can save as PDF)
+  printInv();
+  toast('Usa "Guardar como PDF" en el diálogo de impresión');
+}
+</script>
+</body>
+</html>
